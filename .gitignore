@@ -1,0 +1,5 @@
+# Keep this file to ensure the directory structure is preserved
+# but ignore any local development files if needed
+*.local
+.DS_Store
+

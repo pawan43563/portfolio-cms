@@ -1,0 +1,244 @@
+---
+title: "Command Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "command", "undo-redo"]
+updated: "2025-10-28"
+order: 6
+---
+
+# Command Pattern
+
+**TL;DR**: Encapsulate requests as objects to support undo/redo, queuing, and logging.
+
+## Overview
+
+The Command Pattern turns a request into a stand-alone object that contains all information about the request. This transformation lets you parameterize methods with different requests, delay or queue a request's execution, and support undoable operations.
+
+## Problem It Solves
+
+Direct method calls are inflexible—you can't easily undo them, queue them, or log them. Command Pattern decouples the object that invokes the operation from the one that performs it.
+
+**Common Pain Points:**
+- Inability to undo operations
+- Difficulty implementing transaction-like behavior
+- Hard to implement macro commands (sequences of operations)
+- No history of executed operations
+
+## Real-world Analogy
+
+Think of a restaurant: you (customer) give an order (command) to a waiter (invoker), who writes it down and passes it to the kitchen (receiver). The written order is a command object—it can be queued, canceled, or even repeated.
+
+## Implementation in JavaScript
+
+```js
+class Light {
+  turnOn() {
+    console.log("💡 Light is ON");
+  }
+
+  turnOff() {
+    console.log("🌑 Light is OFF");
+  }
+}
+
+// Command interface
+class Command {
+  execute() {}
+  undo() {}
+  redo() {
+    this.execute();
+  }
+}
+
+class TurnOnCommand extends Command {
+  constructor(light) {
+    super();
+    this.light = light;
+  }
+
+  execute() {
+    this.light.turnOn();
+  }
+
+  undo() {
+    this.light.turnOff();
+  }
+}
+
+class TurnOffCommand extends Command {
+  constructor(light) {
+    super();
+    this.light = light;
+  }
+
+  execute() {
+    this.light.turnOff();
+  }
+
+  undo() {
+    this.light.turnOn();
+  }
+}
+
+// Invoker
+class RemoteController {
+  constructor() {
+    this.history = [];
+    this.undoneCommands = [];
+  }
+
+  setCommand(command) {
+    this.command = command;
+  }
+
+  execute() {
+    this.command.execute();
+    this.history.push(this.command);
+    this.undoneCommands = []; // Clear redo stack
+  }
+
+  undo() {
+    const command = this.history.pop();
+    if (command) {
+      command.undo();
+      this.undoneCommands.push(command);
+    }
+  }
+
+  redo() {
+    const command = this.undoneCommands.pop();
+    if (command) {
+      command.execute();
+      this.history.push(command);
+    }
+  }
+}
+
+// Usage
+const light = new Light();
+const remote = new RemoteController();
+
+remote.setCommand(new TurnOnCommand(light));
+remote.execute(); // 💡 Light is ON
+
+remote.setCommand(new TurnOffCommand(light));
+remote.execute(); // 🌑 Light is OFF
+
+remote.undo(); // 💡 Light is ON
+remote.redo(); // 🌑 Light is OFF
+```
+
+```jsx interactive
+<CodePlayground code={`class Calculator {
+  constructor() {
+    this.value = 0;
+  }
+  add(n) { this.value += n; }
+  subtract(n) { this.value -= n; }
+  getValue() { return this.value; }
+}
+
+class AddCommand {
+  constructor(calculator, value) {
+    this.calculator = calculator;
+    this.value = value;
+  }
+  execute() {
+    this.calculator.add(this.value);
+    console.log(\`Added \${this.value} = \${this.calculator.getValue()}\`);
+  }
+  undo() {
+    this.calculator.subtract(this.value);
+    console.log(\`Undo: \${this.calculator.getValue()}\`);
+  }
+}
+
+const calc = new Calculator();
+const cmd = new AddCommand(calc, 5);
+
+cmd.execute(); // Added 5 = 5
+cmd.undo();    // Undo: 0
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Command Interface**: Define `execute()`, `undo()`, and optionally `redo()`
+2. **Concrete Commands**: Encapsulate specific actions and their undo logic
+3. **Receiver**: The object that performs the actual work
+4. **Invoker**: Stores and executes commands, manages history
+5. **Client**: Creates commands and associates them with receivers
+
+## When to Use
+
+✅ Use Command Pattern when:
+- You need undo/redo functionality
+- You want to queue operations for later execution
+- You need to log or audit operations
+- You want to implement transactional behavior
+- You need macro commands (composite commands)
+
+❌ Avoid when:
+- Simple function calls suffice
+- Operations don't need to be undone or logged
+- The overhead of creating command objects isn't justified
+
+## Common Pitfalls
+
+1. **State Management**: Commands that modify external state are hard to undo
+2. **Memory Overhead**: Storing command history can consume memory
+3. **Complex Undo Logic**: Some operations are difficult to reverse
+4. **Command Explosion**: Too many command classes
+
+## In Interviews
+
+**Common Questions:**
+- *"How do you implement redo?"*
+  - **Answer**: Keep an undo stack and a redo stack. When undoing, move command to redo stack. When redoing, move it back and execute.
+
+- *"What if an operation can't be undone?"*
+  - **Answer**: Use Memento Pattern to capture state before execution, or design idempotent operations.
+
+- *"Real-world examples?"*
+  - **Answer**: Text editors (undo/redo), transaction management, UI button actions, job queues.
+
+**Code Challenge:**
+```js
+// Implement a text editor with undo/redo
+class Editor {
+  constructor() {
+    this.content = '';
+    this.history = [];
+    this.redoStack = [];
+  }
+
+  type(text) {
+    const cmd = new TypeCommand(this, text);
+    cmd.execute();
+    this.history.push(cmd);
+    this.redoStack = [];
+  }
+
+  undo() { /* implement */ }
+  redo() { /* implement */ }
+}
+```
+
+## Related Patterns
+
+- **Memento**: Saves state for undo; Command encapsulates operations
+- **Composite**: Can create macro commands (command hierarchies)
+- **Chain of Responsibility**: Both decouple sender from receiver
+
+## Further Reading
+
+- [Refactoring Guru: Command Pattern](https://refactoring.guru/design-patterns/command)
+- [Game Programming Patterns: Command](https://gameprogrammingpatterns.com/command.html)
+
+---
+
+**Prev**: [← Iterator Pattern](/patterns/iterator)  
+**Next**: [Memento Pattern →](/patterns/memento)
+
+---
+

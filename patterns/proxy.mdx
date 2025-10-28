@@ -1,0 +1,291 @@
+---
+title: "Proxy Pattern"
+category: "Structural"
+tags: ["design patterns", "javascript", "structural", "proxy", "lazy-loading"]
+updated: "2025-10-28"
+order: 14
+---
+
+# Proxy Pattern
+
+**TL;DR**: Control access to an object through a placeholder that adds extra functionality like caching, logging, or lazy loading.
+
+## Overview
+
+The Proxy Pattern provides a surrogate or placeholder for another object to control access to it. The proxy has the same interface as the real object but can add additional behavior.
+
+## Problem It Solves
+
+You need to control access to an object—maybe it's expensive to create, you want to add logging, implement caching, or add access control. Direct access doesn't allow these cross-cutting concerns.
+
+**Common Pain Points:**
+- Expensive object creation
+- Need for access control or validation
+- Logging/monitoring requirements
+- Remote object access
+- Lazy initialization
+
+## Real-world Analogy
+
+Think of a credit card as a proxy for your bank account. The card controls access to your money, adding security checks, spending limits, and transaction logging—all without giving direct access to your account.
+
+## Implementation in JavaScript
+
+```js
+class RealImage {
+  constructor(filename) {
+    this.filename = filename;
+    this.loadFromDisk();
+  }
+
+  loadFromDisk() {
+    console.log(`💿 Loading image from disk: ${this.filename}`);
+  }
+
+  display() {
+    console.log(`🖼️  Displaying: ${this.filename}`);
+  }
+}
+
+class ImageProxy {
+  constructor(filename) {
+    this.filename = filename;
+    this.realImage = null; // Lazy loading
+  }
+
+  display() {
+    console.log("📋 Proxy: Checking access...");
+    
+    if (!this.realImage) {
+      console.log("📋 Proxy: Image not loaded, loading now...");
+      this.realImage = new RealImage(this.filename);
+    } else {
+      console.log("📋 Proxy: Using cached image");
+    }
+    
+    this.realImage.display();
+  }
+}
+
+// Usage
+console.log("=== Creating proxy (no loading yet) ===");
+const image = new ImageProxy("cat.jpg");
+
+console.log("\n=== First display (loads image) ===");
+image.display();
+
+console.log("\n=== Second display (uses cache) ===");
+image.display();
+
+// Output:
+// Creating proxy (no loading yet)
+// 
+// First display (loads image)
+// 📋 Proxy: Checking access...
+// 📋 Proxy: Image not loaded, loading now...
+// 💿 Loading image from disk: cat.jpg
+// 🖼️  Displaying: cat.jpg
+// 
+// Second display (uses cache)
+// 📋 Proxy: Checking access...
+// 📋 Proxy: Using cached image
+// 🖼️  Displaying: cat.jpg
+```
+
+**Protection Proxy Example:**
+```js
+class BankAccount {
+  constructor(balance) {
+    this.balance = balance;
+  }
+
+  withdraw(amount) {
+    this.balance -= amount;
+    console.log(`💰 Withdrew $${amount}. Balance: $${this.balance}`);
+  }
+
+  getBalance() {
+    return this.balance;
+  }
+}
+
+class BankAccountProxy {
+  constructor(balance, password) {
+    this.account = new BankAccount(balance);
+    this.password = password;
+  }
+
+  authenticate(password) {
+    return password === this.password;
+  }
+
+  withdraw(amount, password) {
+    if (!this.authenticate(password)) {
+      console.log("❌ Authentication failed!");
+      return;
+    }
+
+    if (amount > 1000) {
+      console.log("❌ Daily withdrawal limit: $1000");
+      return;
+    }
+
+    this.account.withdraw(amount);
+  }
+
+  getBalance(password) {
+    if (!this.authenticate(password)) {
+      console.log("❌ Authentication failed!");
+      return null;
+    }
+    return this.account.getBalance();
+  }
+}
+
+// Usage
+const account = new BankAccountProxy(5000, "secret123");
+account.withdraw(500, "secret123");   // ✅ Success
+account.withdraw(1500, "secret123");  // ❌ Limit exceeded
+account.withdraw(500, "wrong");       // ❌ Auth failed
+```
+
+**JavaScript Proxy Object:**
+```js
+const target = {
+  name: "John",
+  age: 30
+};
+
+const handler = {
+  get(target, prop) {
+    console.log(`📖 Reading property: ${prop}`);
+    return target[prop];
+  },
+  
+  set(target, prop, value) {
+    console.log(`✏️  Setting ${prop} = ${value}`);
+    if (prop === 'age' && typeof value !== 'number') {
+      throw new TypeError('Age must be a number');
+    }
+    target[prop] = value;
+    return true;
+  }
+};
+
+const proxy = new Proxy(target, handler);
+
+console.log(proxy.name);  // Logs: Reading property: name
+proxy.age = 31;           // Logs: Setting age = 31
+// proxy.age = "old";     // Throws TypeError
+```
+
+```jsx interactive
+<CodePlayground code={`class API {
+  fetchData(endpoint) {
+    console.log(\`🌐 Fetching from \${endpoint}...\`);
+    return { data: 'real data' };
+  }
+}
+
+class CachingProxy {
+  constructor() {
+    this.api = new API();
+    this.cache = {};
+  }
+
+  fetchData(endpoint) {
+    if (this.cache[endpoint]) {
+      console.log(\`💾 Cache hit for \${endpoint}\`);
+      return this.cache[endpoint];
+    }
+
+    console.log(\`❌ Cache miss for \${endpoint}\`);
+    const result = this.api.fetchData(endpoint);
+    this.cache[endpoint] = result;
+    return result;
+  }
+}
+
+const api = new CachingProxy();
+api.fetchData('/users'); // Fetches
+api.fetchData('/users'); // Cached
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Subject Interface**: Define common interface for real object and proxy
+2. **Real Subject**: The actual object with core functionality
+3. **Proxy**: Controls access to real subject, adds behavior
+4. **Client**: Uses proxy as if it were the real object
+5. **Types**: Virtual (lazy), Protection (access control), Remote (network), Caching
+
+## When to Use
+
+✅ Use Proxy Pattern when:
+- Lazy initialization (create expensive objects on demand)
+- Access control (authentication, authorization)
+- Logging and monitoring
+- Caching results
+- Remote proxy (network objects)
+- Smart references (reference counting)
+
+❌ Avoid when:
+- Direct access is simpler and sufficient
+- Proxy adds unnecessary complexity
+- Performance overhead isn't justified
+
+## Common Pitfalls
+
+1. **Performance Overhead**: Extra layer adds latency
+2. **Complexity**: Can make debugging harder
+3. **Reference Equality**: `proxy !== realObject`
+4. **Interface Mismatch**: Proxy must match real object's interface
+
+## In Interviews
+
+**Common Questions:**
+- *"Types of proxies?"*
+  - **Answer**: Virtual (lazy loading), Protection (access control), Remote (network), Cache, Logging, Smart reference.
+
+- *"Proxy vs. Decorator?"*
+  - **Answer**: Proxy controls access and manages lifecycle; Decorator adds functionality. Proxy creates real object itself; Decorator receives it.
+
+- *"Real-world examples?"*
+  - **Answer**: ES6 Proxy, Virtual DOM (React), ORM lazy loading, API rate limiting, nginx reverse proxy.
+
+**Code Challenge:**
+```js
+// Implement a rate-limiting proxy for an API
+class RateLimitProxy {
+  constructor(api, maxRequests, timeWindow) {
+    this.api = api;
+    this.maxRequests = maxRequests;
+    this.timeWindow = timeWindow;
+    this.requests = [];
+  }
+
+  request(endpoint) {
+    // Implement rate limiting logic
+  }
+}
+```
+
+## Related Patterns
+
+- **Adapter**: Changes interface; Proxy keeps same interface
+- **Decorator**: Adds behavior; Proxy controls access
+- **Facade**: Simplifies interface; Proxy mirrors interface
+
+## Further Reading
+
+- [Refactoring Guru: Proxy Pattern](https://refactoring.guru/design-patterns/proxy)
+- [MDN: Proxy Object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)
+
+---
+
+**Prev**: [← Decorator Pattern](/patterns/decorator)  
+**Next**: [Composite Pattern →](/patterns/composite)
+
+---
+

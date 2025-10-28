@@ -1,0 +1,315 @@
+---
+title: "Facade Pattern"
+category: "Structural"
+tags: ["design patterns", "javascript", "structural", "facade", "simplification"]
+updated: "2025-10-28"
+order: 17
+---
+
+# Facade Pattern
+
+**TL;DR**: Provide a simplified interface to a complex subsystem—hide complexity behind a clean API.
+
+## Overview
+
+The Facade Pattern provides a unified, simplified interface to a set of interfaces in a subsystem. It defines a higher-level interface that makes the subsystem easier to use.
+
+## Problem It Solves
+
+Complex systems with many interacting parts are difficult to use. Clients need to understand many classes and their interactions. Facade simplifies this by providing a single entry point.
+
+**Common Pain Points:**
+- Complex subsystems with many dependencies
+- Difficult-to-use APIs
+- Tight coupling between clients and subsystems
+- Repeated initialization code
+
+## Real-world Analogy
+
+Think of starting a car: you turn the key (simple interface), but internally it starts the battery, fuel pump, ignition system, and engine—all coordinated automatically. You don't interact with each component individually.
+
+## Implementation in JavaScript
+
+```js
+// Complex subsystem classes
+class Battery {
+  start() {
+    console.log("🔋 Battery: Powering up");
+  }
+}
+
+class FuelPump {
+  start() {
+    console.log("⛽ Fuel Pump: Pumping fuel");
+  }
+}
+
+class Ignition {
+  start() {
+    console.log("🔥 Ignition: Starting ignition");
+  }
+}
+
+class Engine {
+  start() {
+    console.log("🚗 Engine: Running");
+  }
+}
+
+class Dashboard {
+  display() {
+    console.log("📊 Dashboard: All systems ready");
+  }
+}
+
+// Facade - simplifies the complex subsystem
+class Car {
+  constructor() {
+    this.battery = new Battery();
+    this.fuelPump = new FuelPump();
+    this.ignition = new Ignition();
+    this.engine = new Engine();
+    this.dashboard = new Dashboard();
+  }
+
+  // Simple interface
+  start() {
+    console.log("🔑 Starting car...\n");
+    this.battery.start();
+    this.fuelPump.start();
+    this.ignition.start();
+    this.engine.start();
+    this.dashboard.display();
+    console.log("\n✅ Car started successfully!");
+  }
+}
+
+// Client code - much simpler!
+const myCar = new Car();
+myCar.start();
+
+// Without Facade, client would need to:
+// battery.start();
+// fuelPump.start();
+// ignition.start();
+// engine.start();
+// dashboard.display();
+```
+
+**Home Theater Example:**
+```js
+class DVDPlayer {
+  on() { console.log("📀 DVD Player: ON"); }
+  play(movie) { console.log(`📀 Playing: ${movie}`); }
+  off() { console.log("📀 DVD Player: OFF"); }
+}
+
+class Projector {
+  on() { console.log("📽️  Projector: ON"); }
+  setInput(source) { console.log(`📽️  Input: ${source}`); }
+  off() { console.log("📽️  Projector: OFF"); }
+}
+
+class SoundSystem {
+  on() { console.log("🔊 Sound System: ON"); }
+  setVolume(level) { console.log(`🔊 Volume: ${level}`); }
+  off() { console.log("🔊 Sound System: OFF"); }
+}
+
+class Lights {
+  dim(level) { console.log(`💡 Lights: Dimmed to ${level}%`); }
+}
+
+// Facade
+class HomeTheaterFacade {
+  constructor() {
+    this.dvd = new DVDPlayer();
+    this.projector = new Projector();
+    this.sound = new SoundSystem();
+    this.lights = new Lights();
+  }
+
+  watchMovie(movie) {
+    console.log("🎬 Get ready to watch a movie...\n");
+    this.lights.dim(10);
+    this.projector.on();
+    this.projector.setInput("DVD");
+    this.sound.on();
+    this.sound.setVolume(7);
+    this.dvd.on();
+    this.dvd.play(movie);
+    console.log("\n🍿 Enjoy!");
+  }
+
+  endMovie() {
+    console.log("\n🎬 Shutting down theater...\n");
+    this.dvd.off();
+    this.sound.off();
+    this.projector.off();
+    this.lights.dim(100);
+    console.log("\n👋 Thanks for watching!");
+  }
+}
+
+// Usage - much simpler!
+const theater = new HomeTheaterFacade();
+theater.watchMovie("Inception");
+theater.endMovie();
+```
+
+**API Facade Example:**
+```js
+// Complex authentication/data fetching
+class AuthService {
+  login(credentials) {
+    console.log("🔐 Authenticating...");
+    return { token: "abc123" };
+  }
+}
+
+class UserService {
+  fetchUser(token) {
+    console.log("👤 Fetching user data...");
+    return { id: 1, name: "John" };
+  }
+}
+
+class SettingsService {
+  fetchSettings(userId) {
+    console.log("⚙️  Fetching settings...");
+    return { theme: "dark", language: "en" };
+  }
+}
+
+// Facade
+class AppFacade {
+  constructor() {
+    this.auth = new AuthService();
+    this.userService = new UserService();
+    this.settingsService = new SettingsService();
+  }
+
+  // Simplified initialization
+  initializeApp(credentials) {
+    console.log("🚀 Initializing application...\n");
+    
+    const { token } = this.auth.login(credentials);
+    const user = this.userService.fetchUser(token);
+    const settings = this.settingsService.fetchSettings(user.id);
+    
+    console.log("\n✅ App initialized!");
+    return { user, settings };
+  }
+}
+
+// Usage
+const app = new AppFacade();
+const appData = app.initializeApp({ email: "user@example.com", password: "***" });
+```
+
+```jsx interactive
+<CodePlayground code={`// Complex payment processing
+class PaymentValidator {
+  validate(amount) {
+    console.log('✅ Validating payment');
+    return amount > 0;
+  }
+}
+
+class PaymentGateway {
+  process(amount) {
+    console.log(\`💳 Processing $\${amount}\`);
+    return { transactionId: 'txn_123' };
+  }
+}
+
+class EmailService {
+  sendReceipt(email, details) {
+    console.log(\`📧 Sending receipt to \${email}\`);
+  }
+}
+
+// Facade
+class PaymentFacade {
+  constructor() {
+    this.validator = new PaymentValidator();
+    this.gateway = new PaymentGateway();
+    this.email = new EmailService();
+  }
+
+  makePayment(amount, email) {
+    if (!this.validator.validate(amount)) return;
+    const result = this.gateway.process(amount);
+    this.email.sendReceipt(email, result);
+    return result;
+  }
+}
+
+const payment = new PaymentFacade();
+payment.makePayment(100, 'user@example.com');
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Complex Subsystem**: Multiple interacting classes
+2. **Facade Class**: Provides simplified methods
+3. **Delegate**: Facade delegates to subsystem classes
+4. **Client**: Uses facade instead of subsystem directly
+5. **Optional Access**: Clients can still access subsystem if needed
+
+## When to Use
+
+✅ Use Facade Pattern when:
+- You want to provide a simple interface to a complex subsystem
+- There are many dependencies between clients and implementation classes
+- You want to layer your subsystems
+- You need to decouple subsystems from clients
+- Examples: Library wrappers, API simplification, initialization sequences
+
+❌ Avoid when:
+- Subsystem is already simple
+- You need fine-grained control (facade may limit flexibility)
+- It would hide too much useful functionality
+
+## Common Pitfalls
+
+1. **God Object**: Facade doing too much (becomes monolithic)
+2. **Leaky Abstraction**: Complex details leaking through facade
+3. **Tight Coupling**: Facade tightly coupled to subsystem
+4. **Over-simplification**: Hiding necessary complexity
+
+## In Interviews
+
+**Common Questions:**
+- *"Facade vs. Adapter?"*
+  - **Answer**: Facade simplifies complex interfaces; Adapter converts incompatible interfaces.
+
+- *"Facade vs. Proxy?"*
+  - **Answer**: Facade simplifies multiple classes; Proxy controls access to a single class.
+
+- *"Can clients still access subsystem directly?"*
+  - **Answer**: Yes! Facade doesn't prevent direct access—it just provides a convenient alternative.
+
+- *"Real-world examples?"*
+  - **Answer**: jQuery (DOM manipulation), axios (HTTP), ORMs (database), game engines, AWS SDKs.
+
+## Related Patterns
+
+- **Adapter**: Converts interface; Facade simplifies interface
+- **Mediator**: Coordinates objects; Facade simplifies subsystems
+- **Abstract Factory**: Can be used with Facade to create subsystem objects
+- **Singleton**: Facade is often a singleton
+
+## Further Reading
+
+- [Refactoring Guru: Facade Pattern](https://refactoring.guru/design-patterns/facade)
+- [Martin Fowler: Gateway Pattern](https://martinfowler.com/eaaCatalog/gateway.html)
+
+---
+
+**Prev**: [← Adapter Pattern](/patterns/adapter)  
+**Next**: [Bridge Pattern →](/patterns/bridge)
+
+---
+

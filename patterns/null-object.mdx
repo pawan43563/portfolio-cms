@@ -1,0 +1,183 @@
+---
+title: "Null Object Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "null-object", "null-safety"]
+updated: "2025-10-28"
+order: 4
+---
+
+# Null Object Pattern
+
+**TL;DR**: Replace null checks with a "do-nothing" object that implements the expected interface.
+
+## Overview
+
+The Null Object Pattern provides an object that implements the expected interface but does nothing. It eliminates the need for null checks by providing default, neutral behavior.
+
+## Problem It Solves
+
+Constant null/undefined checks clutter your code and make it error-prone. Forgetting a single check can cause runtime errors.
+
+**Common Pain Points:**
+- Defensive `if (obj !== null)` checks everywhere
+- `Cannot read property of null/undefined` errors
+- Difficult to maintain null-handling logic
+
+## Real-world Analogy
+
+Think of a "Do Not Disturb" phone mode. When you try to call someone in DND mode, the call doesn't fail—it just silently does nothing. You don't need to check if the phone is available before calling.
+
+## Implementation in JavaScript
+
+```js
+class Vehicle {
+  drive() {
+    throw new Error("Must implement drive()");
+  }
+}
+
+class RealVehicle extends Vehicle {
+  constructor(type) {
+    super();
+    this.type = type;
+  }
+
+  drive() {
+    console.log(`🚗 Driving a ${this.type}...`);
+  }
+}
+
+class NullVehicle extends Vehicle {
+  drive() {
+    console.log("⚠️ No vehicle available");
+  }
+}
+
+class VehicleFactory {
+  static getVehicle(type) {
+    const vehicles = {
+      'car': new RealVehicle('Car'),
+      'bike': new RealVehicle('Bike'),
+      'truck': new RealVehicle('Truck')
+    };
+
+    return vehicles[type] || new NullVehicle();
+  }
+}
+
+// Usage - No null checks needed!
+const v1 = VehicleFactory.getVehicle('car');
+v1.drive(); // 🚗 Driving a Car...
+
+const v2 = VehicleFactory.getVehicle('spaceship');
+v2.drive(); // ⚠️ No vehicle available
+
+// No need for:
+// if (v2 !== null) { v2.drive(); }
+```
+
+**Without Null Object:**
+```js
+const vehicle = getVehicle('unknown');
+if (vehicle !== null && vehicle !== undefined) {
+  vehicle.drive(); // Tedious checks!
+} else {
+  console.log('No vehicle');
+}
+```
+
+**With Null Object:**
+```js
+const vehicle = getVehicle('unknown');
+vehicle.drive(); // Just works! No checks needed.
+```
+
+```jsx interactive
+<CodePlayground code={`class Logger {
+  log(message) {}
+}
+
+class ConsoleLogger extends Logger {
+  log(message) {
+    console.log(\`📝 \${message}\`);
+  }
+}
+
+class NullLogger extends Logger {
+  log(message) {
+    // Do nothing - silent mode
+  }
+}
+
+function performTask(logger) {
+  logger.log('Task started');
+  // ... do work ...
+  logger.log('Task completed');
+}
+
+// Production
+performTask(new ConsoleLogger());
+
+// Testing or silent mode
+performTask(new NullLogger()); // No output, no errors!
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Define Interface**: Create a common interface/base class
+2. **Real Implementation**: Implement the actual behavior
+3. **Null Implementation**: Create a "do-nothing" version
+4. **Factory/Constructor**: Return Null Object instead of null
+5. **Client Code**: Use objects without null checks
+
+## When to Use
+
+✅ Use Null Object when:
+- You have frequent null checks scattered throughout your code
+- Default "do-nothing" behavior makes sense
+- You want to avoid `NullPointerException`-style errors
+- Implementing optional behaviors (like logging, analytics)
+
+❌ Avoid when:
+- Null has semantic meaning in your domain
+- You need to distinguish between "no object" and "empty object"
+- Null handling logic is complex
+
+## Common Pitfalls
+
+1. **Semantic Confusion**: Sometimes null means something important—don't hide it
+2. **Silent Failures**: Null Objects can mask bugs by silently doing nothing
+3. **Over-use**: Not every null needs a Null Object replacement
+4. **Testing Complexity**: May make it harder to test error conditions
+
+## In Interviews
+
+**Common Questions:**
+- *"When shouldn't you use Null Object?"*
+  - **Answer**: When null has semantic meaning (e.g., "user not found" vs "anonymous user").
+
+- *"How is this different from default parameters?"*
+  - **Answer**: Default parameters provide values; Null Object provides behavior (methods).
+
+- *"Real-world JavaScript examples?"*
+  - **Answer**: Empty arrays (`[]`) instead of null, noop functions in callbacks, default props in React.
+
+## Related Patterns
+
+- **Strategy Pattern**: Null Object can be seen as a special strategy
+- **State Pattern**: Null State can represent "inactive" state
+- **Special Case Pattern**: Null Object is a special case of this pattern
+
+## Further Reading
+
+- [Refactoring Guru: Null Object Pattern](https://refactoring.guru/design-patterns/null-object)
+- [Martin Fowler: Special Case](https://martinfowler.com/eaaCatalog/specialCase.html)
+
+---
+
+**Prev**: [← Chain of Responsibility](/patterns/chain-of-responsibility)  
+**Next**: [Iterator Pattern →](/patterns/iterator)
+
+---
+

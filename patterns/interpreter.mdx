@@ -1,0 +1,272 @@
+---
+title: "Interpreter Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "interpreter", "dsl"]
+updated: "2025-10-28"
+order: 9
+---
+
+# Interpreter Pattern
+
+**TL;DR**: Define a grammar for a language and an interpreter to evaluate expressions in that language.
+
+## Overview
+
+The Interpreter Pattern defines a representation for a grammar of a language and provides an interpreter to process sentences in that language. It's used to evaluate expressions based on defined rules.
+
+## Problem It Solves
+
+When you need to evaluate expressions in a custom language or notation (like mathematical expressions, query languages, or configuration syntax), writing parsing logic repeatedly becomes tedious.
+
+**Common Pain Points:**
+- Complex expression evaluation logic
+- Difficulty adding new operations
+- Hardcoded parsing logic
+
+## Real-world Analogy
+
+Think of a calculator that understands expressions like "3 + 5 * 2". It parses the string into an expression tree following operator precedence rules, then evaluates the tree to get the result.
+
+## Implementation in JavaScript
+
+```js
+// Abstract Expression
+class Expression {
+  interpret() {
+    throw new Error("Must implement interpret()");
+  }
+}
+
+// Terminal Expression - represents numbers
+class NumberExpression extends Expression {
+  constructor(value) {
+    super();
+    this.value = value;
+  }
+
+  interpret() {
+    return this.value;
+  }
+}
+
+// Non-terminal Expressions - represent operations
+class AddExpression extends Expression {
+  constructor(left, right) {
+    super();
+    this.left = left;
+    this.right = right;
+  }
+
+  interpret() {
+    return this.left.interpret() + this.right.interpret();
+  }
+}
+
+class MultiplyExpression extends Expression {
+  constructor(left, right) {
+    super();
+    this.left = left;
+    this.right = right;
+  }
+
+  interpret() {
+    return this.left.interpret() * this.right.interpret();
+  }
+}
+
+class SubtractExpression extends Expression {
+  constructor(left, right) {
+    super();
+    this.left = left;
+    this.right = right;
+  }
+
+  interpret() {
+    return this.left.interpret() - this.right.interpret();
+  }
+}
+
+// Usage: Build expression tree for "3 + (5 * 2)"
+const expression = new AddExpression(
+  new NumberExpression(3),
+  new MultiplyExpression(
+    new NumberExpression(5),
+    new NumberExpression(2)
+  )
+);
+
+console.log("Result:", expression.interpret()); // 13
+
+// More complex: "(10 - 3) + (5 * 2)"
+const complexExpr = new AddExpression(
+  new SubtractExpression(
+    new NumberExpression(10),
+    new NumberExpression(3)
+  ),
+  new MultiplyExpression(
+    new NumberExpression(5),
+    new NumberExpression(2)
+  )
+);
+
+console.log("Result:", complexExpr.interpret()); // 17
+```
+
+**With String Parser:**
+```js
+class ExpressionParser {
+  static parse(input) {
+    // Simple parser for "num op num" format
+    const tokens = input.split(' ');
+    
+    if (tokens.length === 3) {
+      const [left, operator, right] = tokens;
+      const leftNum = new NumberExpression(parseFloat(left));
+      const rightNum = new NumberExpression(parseFloat(right));
+      
+      switch (operator) {
+        case '+': return new AddExpression(leftNum, rightNum);
+        case '-': return new SubtractExpression(leftNum, rightNum);
+        case '*': return new MultiplyExpression(leftNum, rightNum);
+        default: throw new Error("Unknown operator");
+      }
+    }
+    
+    return new NumberExpression(parseFloat(input));
+  }
+}
+
+// Usage
+const expr = ExpressionParser.parse("7 + 3");
+console.log("7 + 3 =", expr.interpret()); // 10
+```
+
+```jsx interactive
+<CodePlayground code={`class Num {
+  constructor(val) { this.val = val; }
+  eval() { return this.val; }
+}
+
+class Add {
+  constructor(left, right) {
+    this.left = left;
+    this.right = right;
+  }
+  eval() {
+    return this.left.eval() + this.right.eval();
+  }
+}
+
+class Mul {
+  constructor(left, right) {
+    this.left = left;
+    this.right = right;
+  }
+  eval() {
+    return this.left.eval() * this.right.eval();
+  }
+}
+
+// Build: 2 + (3 * 4)
+const expr = new Add(
+  new Num(2),
+  new Mul(new Num(3), new Num(4))
+);
+
+console.log("2 + (3 * 4) =", expr.eval()); // 14
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Define Grammar**: Specify language rules (terminal/non-terminal symbols)
+2. **Expression Interface**: Common interface for all expressions
+3. **Terminal Expressions**: Represent leaf nodes (numbers, variables)
+4. **Non-terminal Expressions**: Represent operations (add, multiply)
+5. **Build Expression Tree**: Parse input into tree structure
+6. **Interpret**: Recursively evaluate the tree
+
+## When to Use
+
+✅ Use Interpreter Pattern when:
+- You have a simple grammar to interpret
+- You're building a DSL (Domain Specific Language)
+- You need to evaluate expressions or rules
+- Grammar doesn't change frequently
+- Examples: calculators, query languages, configuration parsers
+
+❌ Avoid when:
+- Grammar is complex (use parser generators like ANTLR instead)
+- Performance is critical (interpreters are slow)
+- Built-in solutions exist (e.g., eval, regex)
+
+## Common Pitfalls
+
+1. **Complex Grammars**: Interpreter becomes unwieldy for complex languages
+2. **Performance**: Recursive interpretation is slow for large expressions
+3. **Error Handling**: Difficult to provide meaningful error messages
+4. **Maintenance**: Adding new operations requires new expression classes
+
+## In Interviews
+
+**Common Questions:**
+- *"When should you NOT use Interpreter?"*
+  - **Answer**: When grammar is complex, performance is critical, or established parsing tools are better suited.
+
+- *"What's the difference between Interpreter and Visitor?"*
+  - **Answer**: Interpreter focuses on evaluating expressions; Visitor separates operations from object structure.
+
+- *"Real-world examples?"*
+  - **Answer**: Regular expressions, SQL parsers, configuration file readers, template engines.
+
+**Code Challenge:**
+```js
+// Implement boolean expressions: AND, OR, NOT
+class BoolExpression {
+  interpret(context) {}
+}
+
+class Variable extends BoolExpression {
+  constructor(name) {
+    super();
+    this.name = name;
+  }
+  interpret(context) {
+    return context[this.name];
+  }
+}
+
+class And extends BoolExpression {
+  constructor(left, right) {
+    super();
+    this.left = left;
+    this.right = right;
+  }
+  interpret(context) {
+    return this.left.interpret(context) && this.right.interpret(context);
+  }
+}
+
+// Usage: A AND B
+const expr = new And(new Variable('A'), new Variable('B'));
+console.log(expr.interpret({ A: true, B: false })); // false
+```
+
+## Related Patterns
+
+- **Composite**: Interpreter uses Composite for expression trees
+- **Flyweight**: Can share terminal symbols
+- **Visitor**: Can be used to add operations without changing expression classes
+
+## Further Reading
+
+- [Refactoring Guru: Interpreter Pattern](https://refactoring.guru/design-patterns/interpreter)
+- [Compilers: Principles, Techniques, and Tools (Dragon Book)](https://en.wikipedia.org/wiki/Compilers:_Principles,_Techniques,_and_Tools)
+
+---
+
+**Prev**: [← Template Pattern](/patterns/template)  
+**Next**: [Mediator Pattern →](/patterns/mediator)
+
+---
+

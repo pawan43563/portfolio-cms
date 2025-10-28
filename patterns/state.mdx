@@ -1,0 +1,281 @@
+---
+title: "State Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "state", "finite-state-machine"]
+updated: "2025-10-28"
+order: 11
+---
+
+# State Pattern
+
+**TL;DR**: Change an object's behavior when its internal state changes—like a finite state machine.
+
+## Overview
+
+The State Pattern allows an object to alter its behavior when its internal state changes. The object will appear to change its class. It encapsulates state-specific behavior into separate classes.
+
+## Problem It Solves
+
+Complex state-dependent behavior leads to large conditional statements (if/switch). Adding new states requires modifying existing code. State Pattern makes state transitions explicit and maintainable.
+
+**Common Pain Points:**
+- Massive if-else or switch statements based on state
+- Difficulty adding new states without changing existing code
+- State transition logic scattered throughout codebase
+- Hard to visualize state flow
+
+## Real-world Analogy
+
+Think of a vending machine:
+- **Idle State**: Waiting for coin
+- **Has Money State**: Waiting for product selection
+- **Dispensing State**: Dispensing product
+- **Sold Out State**: No products available
+
+Each state has different valid actions. Inserting a coin while dispensing doesn't make sense—the state enforces this.
+
+## Implementation in JavaScript
+
+```js
+// State interface
+class State {
+  insertCoin() {}
+  selectProduct() {}
+  dispense() {}
+}
+
+class IdleState extends State {
+  constructor(machine) {
+    super();
+    this.machine = machine;
+  }
+
+  insertCoin() {
+    console.log("💰 Coin inserted. Please select a product.");
+    this.machine.setState(this.machine.hasMoneyState);
+  }
+
+  selectProduct() {
+    console.log("⚠️ Please insert coin first.");
+  }
+}
+
+class HasMoneyState extends State {
+  constructor(machine) {
+    super();
+    this.machine = machine;
+  }
+
+  insertCoin() {
+    console.log("💰 Coin already inserted.");
+  }
+
+  selectProduct() {
+    if (this.machine.inventory <= 0) {
+      console.log("❌ Sold out!");
+      this.machine.setState(this.machine.soldOutState);
+      return;
+    }
+    
+    console.log("✅ Product selected. Dispensing...");
+    this.machine.setState(this.machine.dispensingState);
+    this.machine.state.dispense();
+  }
+}
+
+class DispensingState extends State {
+  constructor(machine) {
+    super();
+    this.machine = machine;
+  }
+
+  dispense() {
+    this.machine.inventory--;
+    console.log(`📦 Product dispensed! Remaining: ${this.machine.inventory}`);
+    
+    if (this.machine.inventory > 0) {
+      this.machine.setState(this.machine.idleState);
+    } else {
+      this.machine.setState(this.machine.soldOutState);
+    }
+  }
+}
+
+class SoldOutState extends State {
+  constructor(machine) {
+    super();
+    this.machine = machine;
+  }
+
+  insertCoin() {
+    console.log("⚠️ Machine is sold out. Cannot accept coins.");
+  }
+
+  selectProduct() {
+    console.log("⚠️ Machine is sold out.");
+  }
+}
+
+// Context
+class VendingMachine {
+  constructor(inventory) {
+    this.inventory = inventory;
+    
+    // Create all states
+    this.idleState = new IdleState(this);
+    this.hasMoneyState = new HasMoneyState(this);
+    this.dispensingState = new DispensingState(this);
+    this.soldOutState = new SoldOutState(this);
+    
+    // Set initial state
+    this.state = this.inventory > 0 ? this.idleState : this.soldOutState;
+  }
+
+  setState(state) {
+    this.state = state;
+  }
+
+  insertCoin() {
+    this.state.insertCoin();
+  }
+
+  selectProduct() {
+    this.state.selectProduct();
+  }
+
+  dispense() {
+    this.state.dispense();
+  }
+}
+
+// Usage
+const machine = new VendingMachine(2);
+
+machine.insertCoin();      // Coin inserted
+machine.selectProduct();   // Product dispensed (inventory: 1)
+
+machine.insertCoin();      // Coin inserted
+machine.selectProduct();   // Product dispensed (inventory: 0)
+
+machine.insertCoin();      // Cannot accept - sold out
+```
+
+**Simpler Example - Document States:**
+```js
+class Document {
+  constructor() {
+    this.draftState = { publish: () => this.state = this.publishedState };
+    this.publishedState = { publish: () => console.log("Already published") };
+    this.state = this.draftState;
+  }
+
+  publish() {
+    this.state.publish();
+  }
+}
+
+const doc = new Document();
+doc.publish(); // Transitions to published
+doc.publish(); // Already published
+```
+
+```jsx interactive
+<CodePlayground code={`class TrafficLight {
+  constructor() {
+    this.states = {
+      red: {
+        color: 'RED 🔴',
+        next: () => this.state = this.states.green
+      },
+      green: {
+        color: 'GREEN 🟢',
+        next: () => this.state = this.states.yellow
+      },
+      yellow: {
+        color: 'YELLOW 🟡',
+        next: () => this.state = this.states.red
+      }
+    };
+    this.state = this.states.red;
+  }
+
+  change() {
+    console.log(\`Current: \${this.state.color}\`);
+    this.state.next();
+  }
+}
+
+const light = new TrafficLight();
+light.change(); // RED → GREEN
+light.change(); // GREEN → YELLOW
+light.change(); // YELLOW → RED
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **State Interface**: Define common interface for all states
+2. **Concrete States**: Implement state-specific behavior
+3. **Context**: Maintains current state and delegates requests to it
+4. **State Transitions**: States trigger transitions to other states
+5. **Client**: Interacts with context, not states directly
+
+## When to Use
+
+✅ Use State Pattern when:
+- Object behavior changes based on state
+- You have large conditional statements based on state
+- State transitions are complex or frequent
+- You want to make states explicit and manageable
+- Examples: game characters, UI components, workflow engines
+
+❌ Avoid when:
+- Only a few simple states exist
+- State transitions are rare or trivial
+- The overhead of state classes isn't justified
+
+## Common Pitfalls
+
+1. **State Explosion**: Too many states and transitions
+2. **Shared State**: States sharing data can cause coupling
+3. **Memory Overhead**: Creating state objects for each context instance
+4. **Unclear Ownership**: Who triggers transitions—context or states?
+
+## In Interviews
+
+**Common Questions:**
+- *"How is State different from Strategy?"*
+  - **Answer**: State changes behavior based on internal state changes; Strategy changes algorithm based on external configuration. State manages transitions; Strategy doesn't.
+
+- *"Who should control state transitions?"*
+  - **Answer**: Usually states themselves know the transition logic. Context can also control if transitions are complex.
+
+- *"Real-world examples?"*
+  - **Answer**: TCP connection states, UI component states (loading, loaded, error), game character states (idle, walking, jumping).
+
+**Code Challenge:**
+```js
+// Implement a music player with states: Playing, Paused, Stopped
+class MusicPlayer {
+  // States should handle play(), pause(), stop() differently
+}
+```
+
+## Related Patterns
+
+- **Strategy**: State manages state; Strategy manages algorithms
+- **Flyweight**: Can share state objects if they're stateless
+- **Singleton**: Often combined to share state instances
+
+## Further Reading
+
+- [Refactoring Guru: State Pattern](https://refactoring.guru/design-patterns/state)
+- [Finite State Machines](https://en.wikipedia.org/wiki/Finite-state_machine)
+
+---
+
+**Prev**: [← Mediator Pattern](/patterns/mediator)  
+**Next**: [Visitor Pattern →](/patterns/visitor)
+
+---
+

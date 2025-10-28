@@ -1,0 +1,260 @@
+---
+title: "Mediator Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "mediator", "decoupling"]
+updated: "2025-10-28"
+order: 10
+---
+
+# Mediator Pattern
+
+**TL;DR**: Centralize communication between objects through a mediator to reduce dependencies.
+
+## Overview
+
+The Mediator Pattern defines an object that encapsulates how a set of objects interact. It promotes loose coupling by keeping objects from referring to each other explicitly, allowing their interaction to vary independently.
+
+## Problem It Solves
+
+When multiple objects communicate directly, they become tightly coupled. Each object needs to know about others, creating a mesh of dependencies that's hard to maintain and test.
+
+**Common Pain Points:**
+- Tight coupling between communicating objects
+- Difficulty understanding communication flow
+- Hard to modify interactions without affecting multiple classes
+- Testing individual components is difficult
+
+## Real-world Analogy
+
+Think of an airport control tower (mediator) coordinating aircraft (colleagues). Planes don't communicate directly with each other—they all talk to the tower, which manages takeoffs, landings, and routing. This prevents chaos and centralizes control logic.
+
+Another example: An auction system where bidders place bids through an auctioneer instead of communicating directly.
+
+## Implementation in JavaScript
+
+```js
+class Bidder {
+  constructor(name, auctioneer) {
+    this.name = name;
+    this.auctioneer = auctioneer;
+    this.auctioneer.register(this);
+  }
+
+  placeBid(amount) {
+    console.log(`${this.name} placed a bid of $${amount}`);
+    this.auctioneer.placeBid(amount, this);
+  }
+
+  notify(amount, fromBidder) {
+    console.log(`  → ${this.name} notified: ${fromBidder.name} bid $${amount}`);
+  }
+}
+
+class Auctioneer {
+  constructor() {
+    this.bidders = [];
+  }
+
+  register(bidder) {
+    this.bidders.push(bidder);
+    console.log(`✅ ${bidder.name} registered for auction`);
+  }
+
+  placeBid(amount, fromBidder) {
+    // Notify all bidders except the one who placed the bid
+    this.bidders
+      .filter(bidder => bidder !== fromBidder)
+      .forEach(bidder => bidder.notify(amount, fromBidder));
+  }
+}
+
+// Usage
+const auction = new Auctioneer();
+
+const bidder1 = new Bidder("Pawan", auction);
+const bidder2 = new Bidder("Sharma", auction);
+const bidder3 = new Bidder("Kumar", auction);
+
+console.log("\n=== Auction Starts ===");
+bidder1.placeBid(100);
+bidder2.placeBid(150);
+bidder3.placeBid(200);
+```
+
+**Chat Room Example:**
+```js
+class User {
+  constructor(name, chatRoom) {
+    this.name = name;
+    this.chatRoom = chatRoom;
+  }
+
+  send(message, to) {
+    console.log(`${this.name} sends: "${message}"`);
+    this.chatRoom.sendMessage(message, this, to);
+  }
+
+  receive(message, from) {
+    console.log(`  → ${this.name} received from ${from.name}: "${message}"`);
+  }
+}
+
+class ChatRoom {
+  constructor() {
+    this.users = new Map();
+  }
+
+  register(user) {
+    this.users.set(user.name, user);
+  }
+
+  sendMessage(message, from, toName) {
+    const recipient = this.users.get(toName);
+    if (recipient) {
+      recipient.receive(message, from);
+    } else {
+      console.log(`  ⚠️ User ${toName} not found`);
+    }
+  }
+}
+
+// Usage
+const chatRoom = new ChatRoom();
+
+const alice = new User("Alice", chatRoom);
+const bob = new User("Bob", chatRoom);
+
+chatRoom.register(alice);
+chatRoom.register(bob);
+
+alice.send("Hey Bob!", "Bob");
+bob.send("Hi Alice!", "Alice");
+```
+
+```jsx interactive
+<CodePlayground code={`class Component {
+  constructor(name, mediator) {
+    this.name = name;
+    this.mediator = mediator;
+  }
+  
+  send(event) {
+    console.log(\`\${this.name} sends event: \${event}\`);
+    this.mediator.notify(this, event);
+  }
+  
+  receive(event, from) {
+    console.log(\`  → \${this.name} received: \${event} from \${from.name}\`);
+  }
+}
+
+class Mediator {
+  constructor() {
+    this.components = [];
+  }
+  
+  register(component) {
+    this.components.push(component);
+  }
+  
+  notify(sender, event) {
+    this.components
+      .filter(c => c !== sender)
+      .forEach(c => c.receive(event, sender));
+  }
+}
+
+const mediator = new Mediator();
+const c1 = new Component('Button', mediator);
+const c2 = new Component('Input', mediator);
+
+mediator.register(c1);
+mediator.register(c2);
+
+c1.send('clicked');
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Mediator Interface**: Defines communication methods
+2. **Concrete Mediator**: Implements coordination logic
+3. **Colleagues**: Components that communicate through mediator
+4. **Registration**: Colleagues register with mediator
+5. **Communication**: All messages go through mediator, not directly
+
+## When to Use
+
+✅ Use Mediator Pattern when:
+- Multiple objects communicate in complex ways
+- You want to reduce coupling between communicating objects
+- Object interactions are hard to understand and maintain
+- You want to centralize control logic
+- Examples: chat systems, UI component coordination, event buses
+
+❌ Avoid when:
+- Only a few objects communicate simply
+- Mediator becomes a "god object" doing too much
+- Direct communication is more straightforward
+
+## Common Pitfalls
+
+1. **God Object**: Mediator becomes too complex and does everything
+2. **Hidden Dependencies**: Interaction logic is hidden inside mediator
+3. **Overuse**: Not every interaction needs a mediator
+4. **Performance**: Mediator can become a bottleneck
+
+## In Interviews
+
+**Common Questions:**
+- *"How is Mediator different from Observer?"*
+  - **Answer**: Mediator centralizes communication (star topology); Observer is broadcast-based (publish-subscribe).
+
+- *"When does Mediator become an anti-pattern?"*
+  - **Answer**: When it grows into a god object that knows too much and does too much.
+
+- *"Real-world examples?"*
+  - **Answer**: UI frameworks (event delegation), Redux (centralized state), Socket.io rooms, dialog boxes coordinating form fields.
+
+**Code Challenge:**
+```js
+// Implement a traffic control system where traffic lights
+// communicate through a traffic controller
+class TrafficLight {
+  constructor(name, controller) {
+    this.name = name;
+    this.controller = controller;
+    this.state = 'red';
+  }
+
+  changeState(state) {
+    console.log(`${this.name} changing to ${state}`);
+    this.controller.notify(this, state);
+  }
+}
+
+class TrafficController {
+  notify(light, state) {
+    // Implement coordination logic
+  }
+}
+```
+
+## Related Patterns
+
+- **Observer**: Mediator coordinates; Observer broadcasts
+- **Facade**: Simplifies interface; Mediator coordinates behavior
+- **Command**: Can be used by mediator to encapsulate requests
+
+## Further Reading
+
+- [Refactoring Guru: Mediator Pattern](https://refactoring.guru/design-patterns/mediator)
+- [Event-Driven Architecture](https://en.wikipedia.org/wiki/Event-driven_architecture)
+
+---
+
+**Prev**: [← Interpreter Pattern](/patterns/interpreter)  
+**Next**: [State Pattern →](/patterns/state)
+
+---
+

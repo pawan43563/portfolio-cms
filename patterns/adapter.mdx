@@ -1,0 +1,266 @@
+---
+title: "Adapter Pattern"
+category: "Structural"
+tags: ["design patterns", "javascript", "structural", "adapter", "wrapper"]
+updated: "2025-10-28"
+order: 16
+---
+
+# Adapter Pattern
+
+**TL;DR**: Convert one interface to another so incompatible interfaces can work together.
+
+## Overview
+
+The Adapter Pattern acts as a bridge between two incompatible interfaces. It wraps an existing class with a new interface, making it compatible with client expectations without modifying the original class.
+
+## Problem It Solves
+
+You have an existing class with a different interface than what your code expects. You can't modify the existing class (third-party library, legacy code), so you need a way to make it compatible.
+
+**Common Pain Points:**
+- Integration with third-party libraries
+- Legacy code with incompatible interfaces
+- Multiple implementations with different APIs
+- Can't modify existing classes
+
+## Real-world Analogy
+
+Think of a power adapter for international travel. Your US laptop plug (client) doesn't fit European outlets (adaptee). A power adapter (adapter) converts the interface so they work together—without modifying the laptop or outlet.
+
+## Implementation in JavaScript
+
+```js
+// Adaptee - existing interface (incompatible)
+class XMLResponse {
+  getXML(data) {
+    return `<data>${data}</data>`;
+  }
+}
+
+// Target - expected interface
+// (implicit - we expect JSON)
+
+// Adapter - bridges the gap
+class XMLtoJSONAdapter {
+  constructor(xmlResponse) {
+    this.xmlResponse = xmlResponse;
+  }
+
+  getJSON(data) {
+    const xml = this.xmlResponse.getXML(data);
+    // Simplified conversion
+    const json = { data: xml };
+    return JSON.stringify(json);
+  }
+}
+
+// Client code expects JSON
+function processData(dataProvider, data) {
+  const json = dataProvider.getJSON(data);
+  console.log("📊 Processing JSON:", json);
+}
+
+// Usage
+const xmlService = new XMLResponse();
+const adapter = new XMLtoJSONAdapter(xmlService);
+
+processData(adapter, "Hello World");
+// Output: 📊 Processing JSON: {"data":"<data>Hello World</data>"}
+```
+
+**Payment Gateway Example:**
+```js
+// Third-party payment library (can't modify)
+class StripePayment {
+  makePayment(amount) {
+    console.log(`💳 Stripe: Charging $${amount}`);
+    return { transactionId: `stripe_${Date.now()}` };
+  }
+}
+
+class PayPalPayment {
+  sendPayment(amount) {
+    console.log(`💰 PayPal: Sending $${amount}`);
+    return { reference: `pp_${Date.now()}` };
+  }
+}
+
+// Your app expects this interface
+class PaymentProcessor {
+  process(amount) {
+    throw new Error("Must implement process()");
+  }
+}
+
+// Adapters
+class StripeAdapter extends PaymentProcessor {
+  constructor() {
+    super();
+    this.stripe = new StripePayment();
+  }
+
+  process(amount) {
+    const result = this.stripe.makePayment(amount);
+    return { success: true, id: result.transactionId };
+  }
+}
+
+class PayPalAdapter extends PaymentProcessor {
+  constructor() {
+    super();
+    this.paypal = new PayPalPayment();
+  }
+
+  process(amount) {
+    const result = this.paypal.sendPayment(amount);
+    return { success: true, id: result.reference };
+  }
+}
+
+// Client code - works with any payment processor
+function checkout(processor, amount) {
+  const result = processor.process(amount);
+  console.log(`✅ Payment successful! ID: ${result.id}\n`);
+}
+
+// Usage
+checkout(new StripeAdapter(), 100);
+checkout(new PayPalAdapter(), 200);
+```
+
+**Logger Adapter Example:**
+```js
+// Old logging interface
+class OldLogger {
+  logMessage(msg) {
+    console.log(`[OLD] ${msg}`);
+  }
+}
+
+// New logging interface (expected)
+class Logger {
+  info(msg) {}
+  error(msg) {}
+  warn(msg) {}
+}
+
+// Adapter
+class LoggerAdapter extends Logger {
+  constructor(oldLogger) {
+    super();
+    this.oldLogger = oldLogger;
+  }
+
+  info(msg) {
+    this.oldLogger.logMessage(`INFO: ${msg}`);
+  }
+
+  error(msg) {
+    this.oldLogger.logMessage(`ERROR: ${msg}`);
+  }
+
+  warn(msg) {
+    this.oldLogger.logMessage(`WARN: ${msg}`);
+  }
+}
+
+// Usage
+const oldLogger = new OldLogger();
+const logger = new LoggerAdapter(oldLogger);
+
+logger.info("Application started");
+logger.error("Something went wrong");
+```
+
+```jsx interactive
+<CodePlayground code={`// Temperature sensor with Celsius
+class CelsiusSensor {
+  getTemperature() {
+    return 25; // 25°C
+  }
+}
+
+// App expects Fahrenheit
+class TemperatureAdapter {
+  constructor(sensor) {
+    this.sensor = sensor;
+  }
+
+  getTemperatureFahrenheit() {
+    const celsius = this.sensor.getTemperature();
+    return (celsius * 9/5) + 32;
+  }
+}
+
+const sensor = new CelsiusSensor();
+const adapter = new TemperatureAdapter(sensor);
+
+console.log(\`Temperature: \${adapter.getTemperatureFahrenheit()}°F\`);
+// Output: Temperature: 77°F
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Adaptee**: The existing class with incompatible interface
+2. **Target**: The interface expected by client code
+3. **Adapter**: Wraps adaptee and implements target interface
+4. **Client**: Uses adapter through target interface
+5. **Translation**: Adapter translates requests between interfaces
+
+## When to Use
+
+✅ Use Adapter Pattern when:
+- You want to use an existing class with an incompatible interface
+- You need to integrate third-party libraries
+- You're working with legacy code
+- You want to create reusable classes with unrelated interfaces
+- Multiple implementations need a uniform interface
+
+❌ Avoid when:
+- You can modify the original class directly
+- Interfaces are already compatible
+- Adapter becomes too complex (facade might be better)
+
+## Common Pitfalls
+
+1. **Over-adaptation**: Creating adapters for minor differences
+2. **Two-way Adapters**: Trying to make adapters work both ways (complex)
+3. **Too Much Translation**: Complex conversion logic in adapter
+4. **Hidden Complexity**: Adapter hides too much about adaptee's behavior
+
+## In Interviews
+
+**Common Questions:**
+- *"Adapter vs. Facade?"*
+  - **Answer**: Adapter converts interface (1-to-1 mapping); Facade simplifies interface (many-to-1).
+
+- *"Adapter vs. Decorator?"*
+  - **Answer**: Adapter changes interface; Decorator keeps interface and adds behavior.
+
+- *"Class vs. Object Adapter?"*
+  - **Answer**: Class adapter uses inheritance (multiple inheritance); Object adapter uses composition (preferred in JavaScript).
+
+- *"Real-world examples?"*
+  - **Answer**: jQuery wraps DOM API, axios adapts to different HTTP clients, database ORMs, internationalization libraries.
+
+## Related Patterns
+
+- **Bridge**: Separates abstraction from implementation; Adapter makes incompatible interfaces work
+- **Decorator**: Adds behavior; Adapter changes interface
+- **Facade**: Simplifies complex subsystem; Adapter converts interface
+- **Proxy**: Same interface; Adapter converts interface
+
+## Further Reading
+
+- [Refactoring Guru: Adapter Pattern](https://refactoring.guru/design-patterns/adapter)
+- [Gang of Four: Adapter Pattern](https://en.wikipedia.org/wiki/Adapter_pattern)
+
+---
+
+**Prev**: [← Composite Pattern](/patterns/composite)  
+**Next**: [Facade Pattern →](/patterns/facade)
+
+---
+

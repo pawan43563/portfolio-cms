@@ -1,0 +1,82 @@
+{
+  "blogs": [
+    {
+      "id": "7",
+      "slug": "mastering-design-patterns-javascript",
+      "title": "Mastering Design Patterns in JavaScript: The Complete Guide",
+      "excerpt": "A comprehensive guide to design patterns in JavaScript with real-world examples. Learn Creational, Structural, and Behavioral patterns to write maintainable, scalable code.",
+      "date": "2025-01-15",
+      "readTime": "15 min read",
+      "tags": ["JavaScript", "Design Patterns", "Software Architecture", "Best Practices"],
+      "featured": true,
+      "contentUrl": "blogs/mastering-design-patterns-javascript.md"
+    },
+    {
+      "id": "1",
+      "slug": "scaling-nodejs-server",
+      "title": "Scaling a Node.js Server to Handle Millions of Requests",
+      "excerpt": "Learn how to use clustering, Redis, and load balancing to build a scalable Node.js backend that can handle millions of concurrent requests efficiently.",
+      "date": "2024-12-15",
+      "readTime": "8 min read",
+      "tags": ["Node.js", "Performance", "Scaling", "Backend"],
+      "featured": true,
+      "contentUrl": "blogs/scaling-nodejs-server.md"
+    },
+    {
+      "id": "2",
+      "slug": "real-time-log-viewer-websockets",
+      "title": "Building Real-Time Log Viewer with WebSockets",
+      "excerpt": "A step-by-step guide to building a live-updating log system using Node.js and Socket.io for real-time monitoring.",
+      "date": "2024-11-20",
+      "readTime": "6 min read",
+      "tags": ["WebSockets", "Node.js", "React", "Real-time"],
+      "featured": true,
+      "contentUrl": "blogs/real-time-log-viewer-websockets.md"
+    },
+    {
+      "id": "3",
+      "slug": "aws-lambda-optimization",
+      "title": "Optimizing AWS Lambda Functions for Cost and Performance",
+      "excerpt": "Practical strategies to reduce AWS Lambda costs by 70% while improving performance through memory tuning and code optimization.",
+      "date": "2024-10-10",
+      "readTime": "10 min read",
+      "tags": ["AWS", "Lambda", "Serverless", "Optimization"],
+      "featured": false,
+      "contentUrl": "blogs/aws-lambda-optimization.md"
+    },
+    {
+      "id": "4",
+      "slug": "react-performance-optimization",
+      "title": "React Performance Optimization: From 60ms to 16ms Render Time",
+      "excerpt": "Deep dive into React performance optimization techniques including memoization, virtualization, and code splitting.",
+      "date": "2024-09-25",
+      "readTime": "7 min read",
+      "tags": ["React", "Performance", "Frontend", "Optimization"],
+      "featured": false,
+      "contentUrl": "blogs/react-performance-optimization.md"
+    },
+    {
+      "id": "5",
+      "slug": "mongodb-aggregation-pipelines",
+      "title": "Mastering MongoDB Aggregation Pipelines",
+      "excerpt": "Advanced MongoDB aggregation techniques for complex data analysis and real-time analytics.",
+      "date": "2024-08-15",
+      "readTime": "9 min read",
+      "tags": ["MongoDB", "Database", "Analytics", "NoSQL"],
+      "featured": false,
+      "contentUrl": "blogs/mongodb-aggregation-pipelines.md"
+    },
+    {
+      "id": "6",
+      "slug": "microservices-communication-patterns",
+      "title": "Microservices Communication Patterns: Beyond REST",
+      "excerpt": "Exploring gRPC, message queues, and event-driven architectures for robust microservices communication.",
+      "date": "2024-07-30",
+      "readTime": "11 min read",
+      "tags": ["Microservices", "Architecture", "gRPC", "Kafka"],
+      "featured": false,
+      "contentUrl": "blogs/microservices-communication-patterns.md"
+    }
+  ]
+}
+

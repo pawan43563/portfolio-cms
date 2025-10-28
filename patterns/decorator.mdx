@@ -1,0 +1,233 @@
+---
+title: "Decorator Pattern"
+category: "Structural"
+tags: ["design patterns", "javascript", "structural", "decorator", "composition"]
+updated: "2025-10-28"
+order: 13
+---
+
+# Decorator Pattern
+
+**TL;DR**: Add new behavior to objects dynamically without modifying the original class—wrap objects with decorators.
+
+## Overview
+
+The Decorator Pattern attaches additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.
+
+## Problem It Solves
+
+Inheritance is static—you can't change behavior at runtime. Subclassing for every combination of features leads to class explosion. Decorator allows dynamic composition of behaviors.
+
+**Common Pain Points:**
+- Too many subclasses for feature combinations
+- Unable to add/remove responsibilities at runtime
+- Inflexible inheritance hierarchies
+- Violating Single Responsibility Principle
+
+## Real-world Analogy
+
+Think of pizza toppings: start with a plain pizza (base), then add cheese (decorator), then pepperoni (decorator), then mushrooms (decorator). Each topping adds cost and flavor without changing the base pizza class.
+
+## Implementation in JavaScript
+
+```js
+// Base component
+class Pizza {
+  cost() {
+    return 100;
+  }
+
+  description() {
+    return "Plain Pizza";
+  }
+}
+
+// Decorator base
+class PizzaDecorator {
+  constructor(pizza) {
+    this.pizza = pizza;
+  }
+
+  cost() {
+    return this.pizza.cost();
+  }
+
+  description() {
+    return this.pizza.description();
+  }
+}
+
+// Concrete Decorators
+class ExtraCheese extends PizzaDecorator {
+  cost() {
+    return this.pizza.cost() + 20;
+  }
+
+  description() {
+    return this.pizza.description() + " + Extra Cheese";
+  }
+}
+
+class Pepperoni extends PizzaDecorator {
+  cost() {
+    return this.pizza.cost() + 30;
+  }
+
+  description() {
+    return this.pizza.description() + " + Pepperoni";
+  }
+}
+
+class Mushrooms extends PizzaDecorator {
+  cost() {
+    return this.pizza.cost() + 15;
+  }
+
+  description() {
+    return this.pizza.description() + " + Mushrooms";
+  }
+}
+
+// Usage
+let myPizza = new Pizza();
+console.log(`${myPizza.description()}: $${myPizza.cost()}`);
+// Plain Pizza: $100
+
+myPizza = new ExtraCheese(myPizza);
+console.log(`${myPizza.description()}: $${myPizza.cost()}`);
+// Plain Pizza + Extra Cheese: $120
+
+myPizza = new Pepperoni(myPizza);
+console.log(`${myPizza.description()}: $${myPizza.cost()}`);
+// Plain Pizza + Extra Cheese + Pepperoni: $150
+
+myPizza = new Mushrooms(myPizza);
+console.log(`${myPizza.description()}: $${myPizza.cost()}`);
+// Plain Pizza + Extra Cheese + Pepperoni + Mushrooms: $165
+```
+
+**Coffee Example:**
+```js
+class Coffee {
+  cost() { return 50; }
+  description() { return "Coffee"; }
+}
+
+class MilkDecorator {
+  constructor(coffee) { this.coffee = coffee; }
+  cost() { return this.coffee.cost() + 10; }
+  description() { return this.coffee.description() + " + Milk"; }
+}
+
+class SugarDecorator {
+  constructor(coffee) { this.coffee = coffee; }
+  cost() { return this.coffee.cost() + 5; }
+  description() { return this.coffee.description() + " + Sugar"; }
+}
+
+let myCoffee = new Coffee();
+myCoffee = new MilkDecorator(myCoffee);
+myCoffee = new SugarDecorator(myCoffee);
+console.log(`${myCoffee.description()}: $${myCoffee.cost()}`);
+// Coffee + Milk + Sugar: $65
+```
+
+```jsx interactive
+<CodePlayground code={`class Text {
+  write() {
+    return "Hello";
+  }
+}
+
+class BoldDecorator {
+  constructor(text) {
+    this.text = text;
+  }
+  write() {
+    return \`<b>\${this.text.write()}</b>\`;
+  }
+}
+
+class ItalicDecorator {
+  constructor(text) {
+    this.text = text;
+  }
+  write() {
+    return \`<i>\${this.text.write()}</i>\`;
+  }
+}
+
+let text = new Text();
+text = new BoldDecorator(text);
+text = new ItalicDecorator(text);
+console.log(text.write()); // <i><b>Hello</b></i>
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Component Interface**: Define common interface for base and decorators
+2. **Concrete Component**: The object to be decorated
+3. **Decorator Base**: Wraps a component and delegates to it
+4. **Concrete Decorators**: Add new behavior before/after delegating
+5. **Client**: Wraps objects with decorators as needed
+
+## When to Use
+
+✅ Use Decorator Pattern when:
+- You need to add responsibilities dynamically
+- You want to avoid subclass explosion
+- You need to add/remove responsibilities at runtime
+- You want to combine multiple behaviors
+- Examples: UI components, I/O streams, middleware
+
+❌ Avoid when:
+- Simple inheritance suffices
+- Order of decorators matters and is complex
+- Decorators become too numerous and confusing
+
+## Common Pitfalls
+
+1. **Order Dependency**: Decorator order can affect behavior
+2. **Identity Issues**: Decorated object !== original object
+3. **Too Many Decorators**: Can become hard to debug
+4. **Interface Parity**: Decorators must match component interface
+
+## In Interviews
+
+**Common Questions:**
+- *"How is Decorator different from Proxy?"*
+  - **Answer**: Decorator adds behavior; Proxy controls access. Decorator stacks; Proxy typically doesn't.
+
+- *"Decorator vs. Inheritance?"*
+  - **Answer**: Decorator uses composition (runtime, flexible); Inheritance is compile-time and static.
+
+- *"Real-world JavaScript examples?"*
+  - **Answer**: Higher-Order Components in React, Express middleware, Python decorators (@), Java I/O streams.
+
+**Code Challenge:**
+```js
+// Implement decorators for a notification system
+// Base: EmailNotification
+// Decorators: SlackDecorator, SMSDecorator, LogDecorator
+```
+
+## Related Patterns
+
+- **Adapter**: Changes interface; Decorator adds behavior
+- **Composite**: Decorator is a degenerate composite (one child)
+- **Strategy**: Changes algorithm; Decorator wraps and extends
+- **Proxy**: Controls access; Decorator adds functionality
+
+## Further Reading
+
+- [Refactoring Guru: Decorator Pattern](https://refactoring.guru/design-patterns/decorator)
+- [React Higher-Order Components](https://react.dev/reference/react/Component#alternatives)
+
+---
+
+**Prev**: [← Visitor Pattern](/patterns/visitor)  
+**Next**: [Proxy Pattern →](/patterns/proxy)
+
+---
+

@@ -1,0 +1,303 @@
+---
+title: "Design Patterns - Complete Guide"
+description: "Master 23 essential design patterns in JavaScript with interactive examples"
+updated: "2025-10-28"
+---
+
+# Mastering Design Patterns in JavaScript
+
+**TL;DR**: Design patterns are proven solutions to recurring software design problems. This guide covers 23 essential patterns with real-world JavaScript implementations.
+
+## What Are Design Patterns?
+
+Design patterns are reusable solutions to common problems in software design. They represent best practices evolved over time by experienced developers and help make your code more:
+
+- **Modular**: Easy to maintain and extend
+- **Scalable**: Grows with your application
+- **Readable**: Clear intent and structure
+- **Testable**: Easier to write and maintain tests
+
+## Pattern Categories
+
+Design patterns fall into three main categories:
+
+### 🎭 Behavioral Patterns
+Focus on communication between objects and how they interact.
+
+### 🏗️ Structural Patterns  
+Deal with object composition and relationships between entities.
+
+### 🔨 Creational Patterns
+Handle object creation mechanisms.
+
+---
+
+## 🎭 Behavioral Patterns
+
+These patterns define how objects communicate and distribute responsibility.
+
+<div className="pattern-grid">
+
+### [Strategy Pattern](/patterns/strategy)
+Pass algorithms as objects at runtime to avoid code duplication.
+- **Use Case**: Payment methods, pricing strategies, sorting algorithms
+- **Benefit**: Swap algorithms dynamically
+
+### [Observer Pattern](/patterns/observer)
+One-to-many dependency where observers get notified of changes.
+- **Use Case**: Event handling, state management, pub-sub systems
+- **Benefit**: Loose coupling between subject and observers
+
+### [Chain of Responsibility](/patterns/chain-of-responsibility)
+Pass requests through a chain where each handler decides to process or forward.
+- **Use Case**: Middleware, event bubbling, logging chains
+- **Benefit**: Decouples sender from receivers
+
+### [Null Object Pattern](/patterns/null-object)
+Replace null checks with a "do-nothing" object.
+- **Use Case**: Default behaviors, optional services
+- **Benefit**: Eliminates null checking
+
+### [Iterator Pattern](/patterns/iterator)
+Traverse collections without exposing internal structure.
+- **Use Case**: Custom data structures, lazy evaluation
+- **Benefit**: Uniform traversal interface
+
+### [Command Pattern](/patterns/command)
+Encapsulate requests as objects to support undo/redo.
+- **Use Case**: Action history, transactions, job queues
+- **Benefit**: Decouple invoker from receiver
+
+### [Memento Pattern](/patterns/memento)
+Save and restore object state without violating encapsulation.
+- **Use Case**: Undo/redo, checkpoints, snapshots
+- **Benefit**: Maintains encapsulation while saving state
+
+### [Template Method](/patterns/template)
+Define algorithm skeleton, let subclasses override specific steps.
+- **Use Case**: Frameworks, workflows, lifecycle methods
+- **Benefit**: Reuse algorithm structure
+
+### [Interpreter Pattern](/patterns/interpreter)
+Define grammar and interpreter for a language.
+- **Use Case**: DSLs, expression evaluators, parsers
+- **Benefit**: Extensible language processing
+
+### [Mediator Pattern](/patterns/mediator)
+Centralize communication between objects.
+- **Use Case**: Chat rooms, UI component coordination
+- **Benefit**: Reduces coupling between objects
+
+### [State Pattern](/patterns/state)
+Change behavior when internal state changes.
+- **Use Case**: State machines, workflow engines
+- **Benefit**: Eliminates conditional complexity
+
+### [Visitor Pattern](/patterns/visitor)
+Add operations to classes without modifying them.
+- **Use Case**: Compilers, document processing, reporting
+- **Benefit**: Separate algorithm from object structure
+
+</div>
+
+---
+
+## 🏗️ Structural Patterns
+
+These patterns simplify relationships and composition of objects.
+
+<div className="pattern-grid">
+
+### [Decorator Pattern](/patterns/decorator)
+Add behavior dynamically without modifying original class.
+- **Use Case**: UI enhancements, middleware, logging
+- **Benefit**: Flexible alternative to subclassing
+
+### [Proxy Pattern](/patterns/proxy)
+Control access through a placeholder with extra functionality.
+- **Use Case**: Lazy loading, caching, access control
+- **Benefit**: Adds behavior without changing interface
+
+### [Composite Pattern](/patterns/composite)
+Treat individual objects and compositions uniformly.
+- **Use Case**: File systems, UI components, trees
+- **Benefit**: Uniform treatment of leaves and branches
+
+### [Adapter Pattern](/patterns/adapter)
+Convert incompatible interfaces to work together.
+- **Use Case**: Legacy integration, third-party libraries
+- **Benefit**: Makes incompatible interfaces compatible
+
+### [Facade Pattern](/patterns/facade)
+Provide simplified interface to complex subsystem.
+- **Use Case**: Library wrappers, API simplification
+- **Benefit**: Reduces subsystem complexity
+
+### [Bridge Pattern](/patterns/bridge)
+Decouple abstraction from implementation.
+- **Use Case**: Cross-platform code, device drivers
+- **Benefit**: Independent variation of both hierarchies
+
+### [Flyweight Pattern](/patterns/flyweight)
+Share data among many objects to minimize memory.
+- **Use Case**: Game objects, text rendering, caching
+- **Benefit**: Reduces memory footprint
+
+</div>
+
+---
+
+## 🔨 Creational Patterns
+
+These patterns provide various object creation mechanisms.
+
+<div className="pattern-grid">
+
+### [Factory Pattern](/patterns/factory)
+Encapsulate object creation logic in factory method.
+- **Use Case**: Plug-in systems, object families
+- **Benefit**: Decouples instantiation from usage
+
+### [Abstract Factory](/patterns/abstract-factory)
+Create families of related objects without specifying classes.
+- **Use Case**: UI toolkits, cross-platform apps
+- **Benefit**: Ensures family compatibility
+
+### [Builder Pattern](/patterns/builder)
+Construct complex objects step-by-step.
+- **Use Case**: Configuration objects, test builders
+- **Benefit**: Handles complex construction clearly
+
+### [Object Pool Pattern](/patterns/object-pool)
+Reuse expensive objects instead of creating new ones.
+- **Use Case**: Database connections, thread pools
+- **Benefit**: Improves performance and resource management
+
+</div>
+
+---
+
+## Quick Reference
+
+### When to Use Each Pattern
+
+**Need to vary algorithms?** → [Strategy](/patterns/strategy)  
+**Need to notify multiple objects?** → [Observer](/patterns/observer)  
+**Too many nested conditionals?** → [Chain of Responsibility](/patterns/chain-of-responsibility) or [State](/patterns/state)  
+**Need undo/redo?** → [Command](/patterns/command) or [Memento](/patterns/memento)  
+**Adding features at runtime?** → [Decorator](/patterns/decorator)  
+**Expensive object creation?** → [Object Pool](/patterns/object-pool)  
+**Complex object construction?** → [Builder](/patterns/builder)  
+**Incompatible interfaces?** → [Adapter](/patterns/adapter)  
+**Simplify complex system?** → [Facade](/patterns/facade)  
+**Tree structures?** → [Composite](/patterns/composite)  
+**Minimize memory with many objects?** → [Flyweight](/patterns/flyweight)  
+
+---
+
+## Pattern Comparison
+
+### Behavioral
+- **Strategy vs State**: Strategy swaps algorithms; State changes behavior based on internal state
+- **Observer vs Mediator**: Observer broadcasts; Mediator centralizes communication
+- **Command vs Memento**: Command encapsulates operations; Memento captures state
+
+### Structural
+- **Adapter vs Facade**: Adapter converts interface; Facade simplifies interface
+- **Decorator vs Proxy**: Decorator adds behavior; Proxy controls access
+- **Composite vs Decorator**: Composite manages children; Decorator wraps single object
+
+### Creational
+- **Factory vs Abstract Factory**: Factory creates objects; Abstract Factory creates families
+- **Factory vs Builder**: Factory decides what; Builder decides how
+- **Prototype vs Object Pool**: Prototype clones; Object Pool reuses
+
+---
+
+## Learning Path
+
+### Beginner (Start Here)
+1. [Strategy](/patterns/strategy) - Simplest behavioral pattern
+2. [Factory](/patterns/factory) - Basic object creation
+3. [Decorator](/patterns/decorator) - Add features dynamically
+4. [Observer](/patterns/observer) - Event handling basics
+
+### Intermediate
+5. [Adapter](/patterns/adapter) - Integration patterns
+6. [Facade](/patterns/facade) - Simplifying complexity
+7. [Command](/patterns/command) - Action encapsulation
+8. [Composite](/patterns/composite) - Tree structures
+
+### Advanced
+9. [Abstract Factory](/patterns/abstract-factory) - Family creation
+10. [Chain of Responsibility](/patterns/chain-of-responsibility) - Request handling
+11. [State](/patterns/state) - State machines
+12. [Visitor](/patterns/visitor) - Double dispatch
+
+---
+
+## Interview Preparation
+
+### Most Asked Patterns
+1. **Singleton** (not covered - trivial in JS with modules)
+2. [Factory](/patterns/factory) & [Abstract Factory](/patterns/abstract-factory)
+3. [Observer](/patterns/observer) (Pub-Sub)
+4. [Decorator](/patterns/decorator)
+5. [Strategy](/patterns/strategy)
+
+### Common Questions
+- "Explain the difference between X and Y pattern"
+- "When would you use X pattern?"
+- "Implement pattern X for scenario Y"
+- "What are the drawbacks of X pattern?"
+
+---
+
+## JavaScript-Specific Considerations
+
+### Native Pattern Support
+- **Iterator**: `Symbol.iterator`, `for...of`
+- **Observer**: `EventTarget`, `addEventListener`
+- **Proxy**: Built-in `Proxy` object
+- **Singleton**: ES6 modules are singletons by default
+
+### Modern Alternatives
+- **Hooks (React)**: Alternative to many GoF patterns
+- **Higher-Order Functions**: Can replace Strategy, Template Method
+- **Async/Await**: Simplifies Promise patterns
+
+---
+
+## Next Steps
+
+1. **Read**: Pick a pattern and study its implementation
+2. **Practice**: Implement it yourself without looking
+3. **Apply**: Find a place in your codebase to use it
+4. **Teach**: Explain it to someone else
+
+---
+
+## Resources
+
+### External Links
+- [Refactoring Guru](https://refactoring.guru/design-patterns) - Excellent visual guides
+- [Gang of Four Book](https://en.wikipedia.org/wiki/Design_Patterns) - Original patterns book
+- [Game Programming Patterns](https://gameprogrammingpatterns.com/) - Game-specific patterns
+
+### Related Topics
+- SOLID Principles
+- Domain-Driven Design
+- Clean Architecture
+- Test-Driven Development
+
+---
+
+**Happy pattern learning! 🎉**
+
+*Remember: Patterns are tools, not rules. Use them when they solve a problem, not because they exist.*
+
+---
+
+**View on GitHub**: [Design Patterns Repository](https://github.com/pawan43563/lld-design-patterns)
+
+

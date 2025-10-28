@@ -1,0 +1,255 @@
+---
+title: "Memento Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "memento", "undo", "state"]
+updated: "2025-10-28"
+order: 7
+---
+
+# Memento Pattern
+
+**TL;DR**: Save and restore an object's state without violating encapsulation—perfect for undo functionality.
+
+## Overview
+
+The Memento Pattern captures and externalizes an object's internal state so it can be restored later, all without violating encapsulation. Think of it as creating snapshots of an object's state.
+
+## Problem It Solves
+
+You need to save an object's state for rollback or history tracking, but exposing internal state breaks encapsulation and makes the object vulnerable to tampering.
+
+**Common Pain Points:**
+- Implementing undo/redo without exposing internal structure
+- Saving checkpoints in games or editors
+- Difficult to restore previous states
+- Breaking encapsulation to access state
+
+## Real-world Analogy
+
+Think of a video game's save system. When you save your game, it creates a snapshot (memento) of your character's position, inventory, health, etc. You can load this save later to restore the exact game state—without manually tracking every variable.
+
+## Implementation in JavaScript
+
+```js
+// Memento - stores state
+class Memento {
+  constructor(content) {
+    this.content = content;
+  }
+
+  getContent() {
+    return this.content;
+  }
+}
+
+// Caretaker - manages history
+class HistoryManager {
+  constructor() {
+    this.history = [];
+  }
+
+  save(memento) {
+    this.history.push(memento);
+  }
+
+  undo() {
+    return this.history.pop();
+  }
+
+  canUndo() {
+    return this.history.length > 0;
+  }
+}
+
+// Originator - creates and restores mementos
+class Editor {
+  constructor() {
+    this.content = "";
+  }
+
+  type(text) {
+    this.content += text;
+  }
+
+  getContent() {
+    return this.content;
+  }
+
+  save() {
+    return new Memento(this.content);
+  }
+
+  restore(memento) {
+    this.content = memento.getContent();
+  }
+}
+
+// Usage
+const editor = new Editor();
+const history = new HistoryManager();
+
+editor.type("Hello ");
+history.save(editor.save());
+
+editor.type("World!");
+console.log("Current:", editor.getContent()); // "Hello World!"
+
+// Undo
+if (history.canUndo()) {
+  editor.restore(history.undo());
+}
+console.log("After undo:", editor.getContent()); // "Hello "
+```
+
+**Advanced Example with Multiple States:**
+```js
+class GameCharacter {
+  constructor() {
+    this.level = 1;
+    this.health = 100;
+    this.position = { x: 0, y: 0 };
+  }
+
+  // Create snapshot
+  save() {
+    return new Memento({
+      level: this.level,
+      health: this.health,
+      position: { ...this.position }
+    });
+  }
+
+  // Restore from snapshot
+  restore(memento) {
+    const state = memento.getState();
+    this.level = state.level;
+    this.health = state.health;
+    this.position = state.position;
+  }
+
+  takeDamage(amount) {
+    this.health -= amount;
+  }
+}
+
+class Memento {
+  constructor(state) {
+    this.state = state;
+  }
+
+  getState() {
+    return this.state;
+  }
+}
+
+// Usage
+const player = new GameCharacter();
+const checkpoint = player.save();
+
+player.takeDamage(50);
+console.log("Health:", player.health); // 50
+
+// Load checkpoint
+player.restore(checkpoint);
+console.log("Health after restore:", player.health); // 100
+```
+
+```jsx interactive
+<CodePlayground code={`class TextEditor {
+  constructor() {
+    this.text = '';
+    this.history = [];
+  }
+
+  write(text) {
+    this.history.push(this.text); // Save state
+    this.text += text;
+  }
+
+  undo() {
+    if (this.history.length > 0) {
+      this.text = this.history.pop();
+    }
+  }
+
+  getText() {
+    return this.text || '(empty)';
+  }
+}
+
+const editor = new TextEditor();
+console.log('Initial:', editor.getText());
+
+editor.write('Hello ');
+console.log('After write:', editor.getText());
+
+editor.write('World!');
+console.log('After write:', editor.getText());
+
+editor.undo();
+console.log('After undo:', editor.getText());
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Memento**: Object that stores the originator's state
+2. **Originator**: Creates memento with its current state and restores from it
+3. **Caretaker**: Manages memento storage (history) but doesn't modify it
+4. **Save**: Originator creates and returns memento
+5. **Restore**: Originator takes memento and restores its state
+
+## When to Use
+
+✅ Use Memento Pattern when:
+- You need undo/redo functionality
+- You want to save checkpoints or snapshots
+- You need to maintain state history
+- Direct state access would break encapsulation
+- Implementing save/load features
+
+❌ Avoid when:
+- State is simple and can be easily tracked otherwise
+- Memory usage is a concern (mementos can be large)
+- State changes are rare
+
+## Common Pitfalls
+
+1. **Memory Consumption**: Storing many mementos uses significant memory
+2. **Deep Cloning**: Forgetting to deep copy objects in memento
+3. **Large Objects**: Serializing large state objects is expensive
+4. **Caretaker Responsibility**: Caretaker managing memento lifecycle incorrectly
+
+## In Interviews
+
+**Common Questions:**
+- *"How is Memento different from Command pattern?"*
+  - **Answer**: Command encapsulates operations (what to do); Memento encapsulates state (what it was).
+
+- *"How do you handle memory issues with many mementos?"*
+  - **Answer**: Limit history size, compress state, use incremental snapshots (diff-based).
+
+- *"Why not just expose state directly?"*
+  - **Answer**: It breaks encapsulation and allows external modification. Memento keeps state immutable and controlled.
+
+- *"Real-world examples?"*
+  - **Answer**: Browser back button, version control (Git commits), text editors, game save systems.
+
+## Related Patterns
+
+- **Command**: Often used together—Command for operations, Memento for state
+- **Iterator**: Can use Memento to save iterator position
+- **Prototype**: Memento can use cloning to save state
+
+## Further Reading
+
+- [Refactoring Guru: Memento Pattern](https://refactoring.guru/design-patterns/memento)
+- [Game Programming Patterns: State](https://gameprogrammingpatterns.com/state.html)
+
+---
+
+**Prev**: [← Command Pattern](/patterns/command)  
+**Next**: [Template Pattern →](/patterns/template)
+
+---
+

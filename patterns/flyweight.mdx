@@ -1,0 +1,357 @@
+---
+title: "Flyweight Pattern"
+category: "Structural"
+tags: ["design patterns", "javascript", "structural", "flyweight", "memory-optimization"]
+updated: "2025-10-28"
+order: 19
+---
+
+# Flyweight Pattern
+
+**TL;DR**: Share common data among many objects to minimize memory usage—separate intrinsic (shared) from extrinsic (unique) state.
+
+## Overview
+
+The Flyweight Pattern minimizes memory usage by sharing as much data as possible with similar objects. It's useful when you need to create a large number of similar objects.
+
+## Problem It Solves
+
+Creating thousands or millions of objects with mostly shared data wastes memory. Flyweight extracts shared state (intrinsic) and stores unique state (extrinsic) separately.
+
+**Common Pain Points:**
+- High memory consumption from duplicate objects
+- Performance degradation with many similar objects
+- Redundant data storage
+- Slow object creation
+
+## Real-world Analogy
+
+Think of a text editor: instead of storing font data for every character, you store each font style once and reference it. The character position is unique (extrinsic), but the font style is shared (intrinsic).
+
+## Implementation in JavaScript
+
+```js
+// Flyweight - shared data (intrinsic state)
+class RobotType {
+  constructor(type, weapon, model) {
+    this.type = type;
+    this.weapon = weapon;
+    this.model = model;
+  }
+
+  render(x, y) {
+    console.log(
+      `🤖 [${this.type}] Model: ${this.model} | Weapon: ${this.weapon} at (${x}, ${y})`
+    );
+  }
+}
+
+// Flyweight Factory - manages shared flyweights
+class RobotFactory {
+  static robotTypes = new Map();
+
+  static getRobotType(type, weapon, model) {
+    const key = `${type}_${weapon}_${model}`;
+    
+    if (!this.robotTypes.has(key)) {
+      console.log(`✨ Creating new RobotType: ${key}`);
+      this.robotTypes.set(key, new RobotType(type, weapon, model));
+    } else {
+      console.log(`♻️  Reusing RobotType: ${key}`);
+    }
+    
+    return this.robotTypes.get(key);
+  }
+
+  static getTotalTypes() {
+    return this.robotTypes.size;
+  }
+}
+
+// Context - unique data (extrinsic state)
+class Robot {
+  constructor(x, y, robotType) {
+    this.x = x;              // Extrinsic
+    this.y = y;              // Extrinsic
+    this.robotType = robotType; // Reference to shared Flyweight
+  }
+
+  render() {
+    this.robotType.render(this.x, this.y);
+  }
+}
+
+// Client - manages flyweights and contexts
+class Battlefield {
+  constructor() {
+    this.robots = [];
+  }
+
+  deployRobot(x, y, type, weapon, model) {
+    const sharedType = RobotFactory.getRobotType(type, weapon, model);
+    const robot = new Robot(x, y, sharedType);
+    this.robots.push(robot);
+  }
+
+  renderBattlefield() {
+    console.log("\n=== Battlefield ===");
+    this.robots.forEach(robot => robot.render());
+    console.log(`\n📊 Total robots: ${this.robots.length}`);
+    console.log(`📊 Unique robot types: ${RobotFactory.getTotalTypes()}\n`);
+  }
+}
+
+// Usage
+const battlefield = new Battlefield();
+
+// Deploy many robots - notice type reuse
+battlefield.deployRobot(5, 10, "FlyRobot", "Laser", "AeroX");
+battlefield.deployRobot(7, 14, "FlyRobot", "Laser", "AeroX");    // Reuses type!
+battlefield.deployRobot(10, 20, "FlyRobot", "Laser", "AeroX");   // Reuses type!
+battlefield.deployRobot(2, 3, "LandRobot", "Missile", "TankRex");
+battlefield.deployRobot(15, 8, "LandRobot", "Missile", "TankRex"); // Reuses type!
+battlefield.deployRobot(6, 8, "UnderwaterRobot", "Harpoon", "AquaTrek");
+
+battlefield.renderBattlefield();
+
+// Memory saved: Instead of 6 complete robot objects,
+// we have 6 lightweight robots + 3 shared types
+```
+
+**Tree Forest Example:**
+```js
+// Flyweight - tree type (shared)
+class TreeType {
+  constructor(name, color, texture) {
+    this.name = name;
+    this.color = color;
+    this.texture = texture;
+  }
+
+  draw(x, y) {
+    console.log(`🌲 ${this.name} (${this.color}) at (${x}, ${y})`);
+  }
+}
+
+// Flyweight Factory
+class TreeFactory {
+  static types = new Map();
+
+  static getTreeType(name, color, texture) {
+    const key = `${name}_${color}`;
+    if (!this.types.has(key)) {
+      this.types.set(key, new TreeType(name, color, texture));
+    }
+    return this.types.get(key);
+  }
+}
+
+// Context - individual tree
+class Tree {
+  constructor(x, y, type) {
+    this.x = x;
+    this.y = y;
+    this.type = type;
+  }
+
+  draw() {
+    this.type.draw(this.x, this.y);
+  }
+}
+
+// Forest
+class Forest {
+  constructor() {
+    this.trees = [];
+  }
+
+  plantTree(x, y, name, color, texture) {
+    const type = TreeFactory.getTreeType(name, color, texture);
+    const tree = new Tree(x, y, type);
+    this.trees.push(tree);
+  }
+
+  draw() {
+    this.trees.forEach(tree => tree.draw());
+  }
+}
+
+// Plant a forest
+const forest = new Forest();
+forest.plantTree(1, 2, "Oak", "Green", "oak.png");
+forest.plantTree(5, 7, "Oak", "Green", "oak.png");  // Shares type!
+forest.plantTree(10, 3, "Pine", "DarkGreen", "pine.png");
+forest.plantTree(8, 9, "Oak", "Green", "oak.png");  // Shares type!
+
+forest.draw();
+```
+
+**Character Rendering Example:**
+```js
+// Flyweight - character style (shared)
+class CharacterStyle {
+  constructor(font, size, color) {
+    this.font = font;
+    this.size = size;
+    this.color = color;
+  }
+
+  render(char, x, y) {
+    console.log(`'${char}' at (${x},${y}) [${this.font} ${this.size}px ${this.color}]`);
+  }
+}
+
+// Flyweight Factory
+class StyleFactory {
+  static styles = new Map();
+
+  static getStyle(font, size, color) {
+    const key = `${font}_${size}_${color}`;
+    if (!this.styles.has(key)) {
+      this.styles.set(key, new CharacterStyle(font, size, color));
+    }
+    return this.styles.get(key);
+  }
+}
+
+// Context - individual character
+class Character {
+  constructor(char, x, y, style) {
+    this.char = char;
+    this.x = x;
+    this.y = y;
+    this.style = style;
+  }
+
+  render() {
+    this.style.render(this.char, this.x, this.y);
+  }
+}
+
+// Document
+class Document {
+  constructor() {
+    this.characters = [];
+  }
+
+  addChar(char, x, y, font, size, color) {
+    const style = StyleFactory.getStyle(font, size, color);
+    this.characters.push(new Character(char, x, y, style));
+  }
+
+  render() {
+    this.characters.forEach(c => c.render());
+  }
+}
+
+const doc = new Document();
+doc.addChar('H', 0, 0, 'Arial', 12, 'black');
+doc.addChar('e', 10, 0, 'Arial', 12, 'black'); // Shares style!
+doc.addChar('l', 20, 0, 'Arial', 12, 'black'); // Shares style!
+doc.render();
+```
+
+```jsx interactive
+<CodePlayground code={`class Color {
+  constructor(rgb) {
+    this.rgb = rgb;
+  }
+  display() {
+    return this.rgb;
+  }
+}
+
+class ColorFactory {
+  static colors = new Map();
+  
+  static getColor(rgb) {
+    if (!this.colors.has(rgb)) {
+      console.log(\`Creating color: \${rgb}\`);
+      this.colors.set(rgb, new Color(rgb));
+    }
+    return this.colors.get(rgb);
+  }
+}
+
+class Pixel {
+  constructor(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.color = color;
+  }
+  draw() {
+    console.log(\`Pixel at (\${this.x},\${this.y}): \${this.color.display()}\`);
+  }
+}
+
+// Create many pixels with shared colors
+const red = ColorFactory.getColor('#FF0000');
+const pixel1 = new Pixel(0, 0, red);
+const pixel2 = new Pixel(1, 1, red); // Shares color!
+pixel1.draw();
+pixel2.draw();
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Intrinsic State**: Shared data stored in flyweight (type, style, color)
+2. **Extrinsic State**: Unique data passed to flyweight methods (position)
+3. **Flyweight**: Object containing intrinsic state
+4. **Flyweight Factory**: Manages and reuses flyweights
+5. **Context**: Stores extrinsic state and references flyweight
+6. **Client**: Creates contexts and uses factory
+
+## When to Use
+
+✅ Use Flyweight Pattern when:
+- Your app uses a large number of similar objects
+- Memory usage is a concern
+- Most object state can be made extrinsic (externalized)
+- Objects can be grouped by shared characteristics
+- Examples: game objects, text editors, graphics, particle systems
+
+❌ Avoid when:
+- Few objects exist
+- Objects don't share much state
+- Complexity outweighs memory savings
+- Objects must remain independent
+
+## Common Pitfalls
+
+1. **Premature Optimization**: Using Flyweight when not needed
+2. **Complex Extrinsic State**: Too much external state management
+3. **Thread Safety**: Shared flyweights must be immutable or synchronized
+4. **Factory Complexity**: Factory can become complex
+
+## In Interviews
+
+**Common Questions:**
+- *"What's the difference between intrinsic and extrinsic state?"*
+  - **Answer**: Intrinsic is shared and stored in flyweight; extrinsic is unique and passed as parameters.
+
+- *"When NOT to use Flyweight?"*
+  - **Answer**: When objects don't share state, or when the complexity of managing shared/unique state outweighs memory benefits.
+
+- *"Real-world examples?"*
+  - **Answer**: Java String pool, game sprite rendering, text editors (glyph rendering), database connection pools.
+
+## Related Patterns
+
+- **Factory**: Flyweight Factory manages creation
+- **Composite**: Flyweights are often leaves in Composite trees
+- **State/Strategy**: Can be implemented as Flyweights if stateless
+- **Singleton**: Flyweights are similar but multiple instances exist
+
+## Further Reading
+
+- [Refactoring Guru: Flyweight Pattern](https://refactoring.guru/design-patterns/flyweight)
+- [Java String Pool](https://www.baeldung.com/java-string-pool)
+
+---
+
+**Prev**: [← Bridge Pattern](/patterns/bridge)  
+**Next**: [Factory Pattern →](/patterns/factory)
+
+---
+

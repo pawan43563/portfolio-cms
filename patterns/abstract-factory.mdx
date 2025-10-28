@@ -1,0 +1,395 @@
+---
+title: "Abstract Factory Pattern"
+category: "Creational"
+tags: ["design patterns", "javascript", "creational", "abstract-factory"]
+updated: "2025-10-28"
+order: 21
+---
+
+# Abstract Factory Pattern
+
+**TL;DR**: Provide an interface for creating families of related objects without specifying their concrete classes—a factory of factories.
+
+## Overview
+
+The Abstract Factory Pattern provides an interface for creating families of related or dependent objects without specifying their concrete classes. It's like a factory that returns other factories.
+
+## Problem It Solves
+
+When you need to create groups of related objects (like UI components for different platforms), managing multiple factories becomes complex. Abstract Factory centralizes the decision of which factory to use.
+
+**Common Pain Points:**
+- Creating families of related products
+- Platform-specific object creation
+- Ensuring product compatibility within families
+- Switching between product families
+
+## Real-world Analogy
+
+Think of furniture stores: an "IKEA Factory" creates modern furniture (modern chair, modern table), while an "Antique Factory" creates vintage furniture (antique chair, antique table). You choose the factory based on style, and it provides all matching pieces.
+
+## Implementation in JavaScript
+
+```js
+// Product families
+class Vehicle {
+  drive() {
+    throw new Error("Must implement drive()");
+  }
+}
+
+// Luxury vehicles
+class Mercedes extends Vehicle {
+  drive() {
+    console.log("🚗 Driving a Mercedes (Luxury)");
+  }
+}
+
+class BMW extends Vehicle {
+  drive() {
+    console.log("🚙 Driving a BMW (Luxury)");
+  }
+}
+
+// Ordinary vehicles
+class Tata extends Vehicle {
+  drive() {
+    console.log("🚕 Driving a Tata (Ordinary)");
+  }
+}
+
+class Honda extends Vehicle {
+  drive() {
+    console.log("🚐 Driving a Honda (Ordinary)");
+  }
+}
+
+// Abstract Factory Interface
+class VehicleFactory {
+  static getVehicle(type) {
+    throw new Error("Must implement getVehicle()");
+  }
+}
+
+// Concrete Factory 1 - Luxury
+class LuxuryFactory extends VehicleFactory {
+  static getVehicle(type) {
+    switch (type.toUpperCase()) {
+      case "MERCEDES":
+        return new Mercedes();
+      case "BMW":
+        return new BMW();
+      default:
+        throw new Error(`Unknown luxury vehicle: ${type}`);
+    }
+  }
+}
+
+// Concrete Factory 2 - Ordinary
+class OrdinaryFactory extends VehicleFactory {
+  static getVehicle(type) {
+    switch (type.toUpperCase()) {
+      case "TATA":
+        return new Tata();
+      case "HONDA":
+        return new Honda();
+      default:
+        throw new Error(`Unknown ordinary vehicle: ${type}`);
+    }
+  }
+}
+
+// Factory Producer (Abstract Factory)
+class VehicleFactoryProducer {
+  static getFactory(category) {
+    switch (category.toUpperCase()) {
+      case "LUXURY":
+        return LuxuryFactory;
+      case "ORDINARY":
+        return OrdinaryFactory;
+      default:
+        throw new Error(`Unknown category: ${category}`);
+    }
+  }
+}
+
+// Usage
+const luxuryFactory = VehicleFactoryProducer.getFactory("LUXURY");
+const luxuryCar = luxuryFactory.getVehicle("MERCEDES");
+luxuryCar.drive(); // 🚗 Driving a Mercedes (Luxury)
+
+const ordinaryFactory = VehicleFactoryProducer.getFactory("ORDINARY");
+const ordinaryCar = ordinaryFactory.getVehicle("TATA");
+ordinaryCar.drive(); // 🚕 Driving a Tata (Ordinary)
+```
+
+**UI Component Example:**
+```js
+// Abstract Products
+class Button {
+  render() {}
+}
+
+class Checkbox {
+  render() {}
+}
+
+// Windows Product Family
+class WindowsButton extends Button {
+  render() {
+    console.log("🪟 Windows Button");
+  }
+}
+
+class WindowsCheckbox extends Checkbox {
+  render() {
+    console.log("🪟 Windows Checkbox");
+  }
+}
+
+// Mac Product Family
+class MacButton extends Button {
+  render() {
+    console.log("🍎 Mac Button");
+  }
+}
+
+class MacCheckbox extends Checkbox {
+  render() {
+    console.log("🍎 Mac Checkbox");
+  }
+}
+
+// Abstract Factory
+class UIFactory {
+  createButton() {}
+  createCheckbox() {}
+}
+
+// Concrete Factories
+class WindowsFactory extends UIFactory {
+  createButton() {
+    return new WindowsButton();
+  }
+
+  createCheckbox() {
+    return new WindowsCheckbox();
+  }
+}
+
+class MacFactory extends UIFactory {
+  createButton() {
+    return new MacButton();
+  }
+
+  createCheckbox() {
+    return new MacCheckbox();
+  }
+}
+
+// Factory Provider
+class UIFactoryProvider {
+  static getFactory(platform) {
+    switch (platform) {
+      case "windows":
+        return new WindowsFactory();
+      case "mac":
+        return new MacFactory();
+      default:
+        throw new Error(`Unknown platform: ${platform}`);
+    }
+  }
+}
+
+// Application code - works with any platform
+function createUI(factory) {
+  const button = factory.createButton();
+  const checkbox = factory.createCheckbox();
+  
+  button.render();
+  checkbox.render();
+}
+
+// Usage
+const platform = "mac"; // or "windows"
+const factory = UIFactoryProvider.getFactory(platform);
+createUI(factory);
+// Output:
+// 🍎 Mac Button
+// 🍎 Mac Checkbox
+```
+
+**Theme Factory Example:**
+```js
+// Product interfaces
+class Background {}
+class TextColor {}
+
+// Light theme
+class LightBackground extends Background {
+  apply() { console.log("🌕 Light background"); }
+}
+
+class DarkText extends TextColor {
+  apply() { console.log("⬛ Dark text"); }
+}
+
+// Dark theme
+class DarkBackground extends Background {
+  apply() { console.log("🌑 Dark background"); }
+}
+
+class LightText extends TextColor {
+  apply() { console.log("⬜ Light text"); }
+}
+
+// Abstract Factory
+class ThemeFactory {
+  createBackground() {}
+  createTextColor() {}
+}
+
+// Concrete Factories
+class LightThemeFactory extends ThemeFactory {
+  createBackground() { return new LightBackground(); }
+  createTextColor() { return new DarkText(); }
+}
+
+class DarkThemeFactory extends ThemeFactory {
+  createBackground() { return new DarkBackground(); }
+  createTextColor() { return new LightText(); }
+}
+
+// Usage
+function applyTheme(factory) {
+  const bg = factory.createBackground();
+  const text = factory.createTextColor();
+  bg.apply();
+  text.apply();
+}
+
+applyTheme(new DarkThemeFactory());
+```
+
+```jsx interactive
+<CodePlayground code={`// Product families
+class Burger {}
+class Fries {}
+
+// McDonald's family
+class McBurger extends Burger {
+  serve() { return "🍔 Big Mac"; }
+}
+
+class McFries extends Fries {
+  serve() { return "🍟 McDonald's Fries"; }
+}
+
+// Burger King family
+class BKBurger extends Burger {
+  serve() { return "🍔 Whopper"; }
+}
+
+class BKFries extends Fries {
+  serve() { return "🍟 BK Fries"; }
+}
+
+// Factories
+class McDonaldsFactory {
+  createBurger() { return new McBurger(); }
+  createFries() { return new McFries(); }
+}
+
+class BurgerKingFactory {
+  createBurger() { return new BKBurger(); }
+  createFries() { return new BKFries(); }
+}
+
+// Usage
+function orderMeal(factory) {
+  const burger = factory.createBurger();
+  const fries = factory.createFries();
+  console.log(burger.serve());
+  console.log(fries.serve());
+}
+
+orderMeal(new McDonaldsFactory());
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Abstract Products**: Interfaces for each product type
+2. **Concrete Products**: Product families (Windows/Mac, Luxury/Ordinary)
+3. **Abstract Factory**: Interface for creating product families
+4. **Concrete Factories**: Create specific product families
+5. **Factory Provider**: Returns appropriate concrete factory
+6. **Client**: Uses abstract interfaces, never concrete classes
+
+## When to Use
+
+✅ Use Abstract Factory when:
+- You need families of related products
+- You want to enforce compatibility within product families
+- You're supporting multiple platforms or themes
+- Product family selection happens at runtime
+- Examples: UI toolkits, cross-platform apps, theme systems
+
+❌ Avoid when:
+- You only have one product family
+- Simple Factory suffices
+- Product families don't have related products
+
+## Common Pitfalls
+
+1. **Complexity**: More complex than simple Factory
+2. **Rigid Structure**: Hard to add new product types (need to update all factories)
+3. **Over-engineering**: Using when simple Factory would work
+4. **Too Many Factories**: Factory explosion
+
+## In Interviews
+
+**Common Questions:**
+- *"Abstract Factory vs. Factory Method?"*
+  - **Answer**: Abstract Factory creates families of objects; Factory Method creates one object. Abstract Factory often uses Factory Methods internally.
+
+- *"How do you add a new product type?"*
+  - **Answer**: You must update all concrete factories—this is a weakness. Consider using a more flexible pattern or configuration.
+
+- *"Real-world examples?"*
+  - **Answer**: Java AWT/Swing (UI components), database access (different DB drivers), document exporters (PDF/HTML/Word families).
+
+**Code Challenge:**
+```js
+// Implement a furniture factory
+// Families: Modern, Victorian
+// Products: Chair, Table, Sofa
+
+class FurnitureFactory {
+  createChair() {}
+  createTable() {}
+  createSofa() {}
+}
+
+// Implement Modern and Victorian factories
+```
+
+## Related Patterns
+
+- **Factory Method**: Often used inside Abstract Factory
+- **Singleton**: Factories are often singletons
+- **Prototype**: Alternative to Abstract Factory using cloning
+- **Builder**: Focuses on constructing complex objects step-by-step
+
+## Further Reading
+
+- [Refactoring Guru: Abstract Factory](https://refactoring.guru/design-patterns/abstract-factory)
+- [Gang of Four: Abstract Factory](https://en.wikipedia.org/wiki/Abstract_factory_pattern)
+
+---
+
+**Prev**: [← Factory Pattern](/patterns/factory)  
+**Next**: [Builder Pattern →](/patterns/builder)
+
+---
+

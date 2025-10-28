@@ -1,0 +1,316 @@
+---
+title: "Factory Pattern"
+category: "Creational"
+tags: ["design patterns", "javascript", "creational", "factory"]
+updated: "2025-10-28"
+order: 20
+---
+
+# Factory Pattern
+
+**TL;DR**: Encapsulate object creation logic in a factory method to decouple instantiation from usage.
+
+## Overview
+
+The Factory Pattern defines an interface for creating objects but lets subclasses or a factory method decide which class to instantiate. It encapsulates object creation logic in one place.
+
+## Problem It Solves
+
+Direct object instantiation (`new ClassName()`) couples your code to specific classes. When creation logic is complex or conditional, factories centralize and simplify it.
+
+**Common Pain Points:**
+- Complex construction logic scattered throughout code
+- Tight coupling to concrete classes
+- Difficulty switching implementations
+- Hard to test with different object types
+
+## Real-world Analogy
+
+Think of a car factory: you order a "sedan" or "SUV," and the factory handles all the complexity of building it. You don't need to know the assembly process—just request the type you want.
+
+## Implementation in JavaScript
+
+```js
+// Products
+class Square {
+  getData() {
+    return "SQUARE";
+  }
+
+  draw() {
+    console.log("⬜ Drawing a square");
+  }
+}
+
+class Circle {
+  getData() {
+    return "CIRCLE";
+  }
+
+  draw() {
+    console.log("⚪ Drawing a circle");
+  }
+}
+
+class Triangle {
+  getData() {
+    return "TRIANGLE";
+  }
+
+  draw() {
+    console.log("🔺 Drawing a triangle");
+  }
+}
+
+// Factory
+class ShapeFactory {
+  static createShape(shapeType) {
+    switch (shapeType.toUpperCase()) {
+      case "SQUARE":
+        return new Square();
+      case "CIRCLE":
+        return new Circle();
+      case "TRIANGLE":
+        return new Triangle();
+      default:
+        throw new Error(`Unknown shape: ${shapeType}`);
+    }
+  }
+}
+
+// Usage - client doesn't know about concrete classes
+const shape1 = ShapeFactory.createShape("SQUARE");
+console.log(shape1.getData()); // SQUARE
+shape1.draw();                  // ⬜ Drawing a square
+
+const shape2 = ShapeFactory.createShape("CIRCLE");
+console.log(shape2.getData()); // CIRCLE
+shape2.draw();                  // ⚪ Drawing a circle
+
+// Without factory, you'd need:
+// const shape = new Square(); // Tightly coupled!
+```
+
+**Button Factory Example:**
+```js
+// Products
+class WindowsButton {
+  render() {
+    console.log("🪟 Rendering Windows-style button");
+  }
+}
+
+class MacButton {
+  render() {
+    console.log("🍎 Rendering Mac-style button");
+  }
+}
+
+class LinuxButton {
+  render() {
+    console.log("🐧 Rendering Linux-style button");
+  }
+}
+
+// Factory
+class ButtonFactory {
+  static createButton(os = process.platform) {
+    switch (os) {
+      case "win32":
+        return new WindowsButton();
+      case "darwin":
+        return new MacButton();
+      case "linux":
+        return new LinuxButton();
+      default:
+        return new WindowsButton(); // default
+    }
+  }
+}
+
+// Usage - platform-specific rendering without client knowing
+const button = ButtonFactory.createButton();
+button.render();
+```
+
+**Logger Factory:**
+```js
+class FileLogger {
+  log(message) {
+    console.log(`📁 [FILE] ${message}`);
+  }
+}
+
+class ConsoleLogger {
+  log(message) {
+    console.log(`💻 [CONSOLE] ${message}`);
+  }
+}
+
+class CloudLogger {
+  log(message) {
+    console.log(`☁️  [CLOUD] ${message}`);
+  }
+}
+
+class LoggerFactory {
+  static createLogger(type) {
+    const loggers = {
+      file: FileLogger,
+      console: ConsoleLogger,
+      cloud: CloudLogger
+    };
+
+    const LoggerClass = loggers[type];
+    if (!LoggerClass) {
+      throw new Error(`Unknown logger type: ${type}`);
+    }
+
+    return new LoggerClass();
+  }
+}
+
+// Configuration-based logger creation
+const config = { loggerType: "console" };
+const logger = LoggerFactory.createLogger(config.loggerType);
+logger.log("Application started");
+```
+
+**With Parameters:**
+```js
+class Database {
+  constructor(config) {
+    this.config = config;
+  }
+
+  connect() {
+    console.log(`Connecting to ${this.config.type}...`);
+  }
+}
+
+class DatabaseFactory {
+  static create(type, options = {}) {
+    const configs = {
+      mysql: { type: "MySQL", port: 3306, ...options },
+      postgres: { type: "PostgreSQL", port: 5432, ...options },
+      mongodb: { type: "MongoDB", port: 27017, ...options }
+    };
+
+    const config = configs[type];
+    if (!config) {
+      throw new Error(`Unknown database: ${type}`);
+    }
+
+    return new Database(config);
+  }
+}
+
+const db = DatabaseFactory.create("mysql", { host: "localhost" });
+db.connect();
+```
+
+```jsx interactive
+<CodePlayground code={`class Dog {
+  speak() { return "Woof!"; }
+}
+
+class Cat {
+  speak() { return "Meow!"; }
+}
+
+class Bird {
+  speak() { return "Tweet!"; }
+}
+
+class AnimalFactory {
+  static create(type) {
+    const animals = { dog: Dog, cat: Cat, bird: Bird };
+    const AnimalClass = animals[type];
+    if (!AnimalClass) return null;
+    return new AnimalClass();
+  }
+}
+
+const pet = AnimalFactory.create("dog");
+console.log(pet ? pet.speak() : "Unknown animal");
+
+// Try: "cat", "bird", "dragon"
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Product Interface**: Common interface for all products
+2. **Concrete Products**: Specific implementations
+3. **Factory Method**: Static or instance method that creates objects
+4. **Creation Logic**: Centralized in factory
+5. **Client**: Requests objects from factory, not via `new`
+
+## When to Use
+
+✅ Use Factory Pattern when:
+- You don't know which exact class you need until runtime
+- Object creation logic is complex
+- You want to decouple creation from usage
+- You need to centralize object creation
+- Examples: UI components, database connections, loggers
+
+❌ Avoid when:
+- Simple `new` suffices
+- Only one product type exists
+- Creation logic is trivial
+
+## Common Pitfalls
+
+1. **Over-engineering**: Using factories for simple objects
+2. **God Factory**: Factory that creates too many unrelated types
+3. **Tight Coupling**: Factory coupled to all product classes
+4. **Unclear Naming**: Factory methods should clearly indicate what they create
+
+## In Interviews
+
+**Common Questions:**
+- *"Factory Method vs. Abstract Factory?"*
+  - **Answer**: Factory Method creates one product; Abstract Factory creates families of related products.
+
+- *"Factory vs. Builder?"*
+  - **Answer**: Factory focuses on *what* to create; Builder focuses on *how* (step-by-step construction).
+
+- *"Real-world examples?"*
+  - **Answer**: `React.createElement()`, `document.createElement()`, jQuery's `$()`, `Array.from()`.
+
+**Code Challenge:**
+```js
+// Implement a notification factory
+// Types: Email, SMS, Push
+// Each notification has send() method
+
+class NotificationFactory {
+  static create(type, recipient, message) {
+    // Implement
+  }
+}
+
+const notification = NotificationFactory.create("email", "user@example.com", "Hello");
+notification.send();
+```
+
+## Related Patterns
+
+- **Abstract Factory**: Factory of factories
+- **Prototype**: Uses cloning instead of instantiation
+- **Singleton**: Factory can return singleton instances
+- **Builder**: More complex object construction
+
+## Further Reading
+
+- [Refactoring Guru: Factory Method](https://refactoring.guru/design-patterns/factory-method)
+- [MDN: Factory Functions](https://developer.mozilla.org/en-US/docs/Glossary/Factory_function)
+
+---
+
+**Prev**: [← Flyweight Pattern](/patterns/flyweight)  
+**Next**: [Abstract Factory →](/patterns/abstract-factory)
+
+---
+

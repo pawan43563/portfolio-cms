@@ -1,0 +1,291 @@
+---
+title: "Composite Pattern"
+category: "Structural"
+tags: ["design patterns", "javascript", "structural", "composite", "tree"]
+updated: "2025-10-28"
+order: 15
+---
+
+# Composite Pattern
+
+**TL;DR**: Treat individual objects and compositions of objects uniformly using a tree structure.
+
+## Overview
+
+The Composite Pattern lets you compose objects into tree structures to represent part-whole hierarchies. It lets clients treat individual objects and compositions uniformly.
+
+## Problem It Solves
+
+When dealing with tree structures (like file systems, UI components, organization charts), you don't want to distinguish between leaves and branches. Composite allows uniform treatment of both.
+
+**Common Pain Points:**
+- Different handling for individual vs. group objects
+- Complex code for tree traversal
+- Difficulty adding new component types
+- Repetitive conditional logic for leaves vs. composites
+
+## Real-world Analogy
+
+Think of a file system: both files and folders have names, sizes, and can be deleted. You can treat them uniformly—clicking "delete" works the same whether it's a file or a folder (which deletes everything inside).
+
+## Implementation in JavaScript
+
+```js
+// Component interface
+class FileSystem {
+  constructor(name) {
+    this.name = name;
+  }
+
+  ls(indent = 0) {
+    throw new Error("Must implement ls()");
+  }
+
+  getSize() {
+    throw new Error("Must implement getSize()");
+  }
+}
+
+// Leaf
+class File extends FileSystem {
+  constructor(name, size) {
+    super(name);
+    this.size = size;
+  }
+
+  ls(indent = 0) {
+    console.log(" ".repeat(indent) + "📄 " + this.name + ` (${this.size}KB)`);
+  }
+
+  getSize() {
+    return this.size;
+  }
+}
+
+// Composite
+class Directory extends FileSystem {
+  constructor(name) {
+    super(name);
+    this.children = [];
+  }
+
+  add(child) {
+    this.children.push(child);
+  }
+
+  remove(child) {
+    this.children = this.children.filter(c => c !== child);
+  }
+
+  ls(indent = 0) {
+    console.log(" ".repeat(indent) + "📁 " + this.name);
+    for (const child of this.children) {
+      child.ls(indent + 2);
+    }
+  }
+
+  getSize() {
+    return this.children.reduce((sum, child) => sum + child.getSize(), 0);
+  }
+}
+
+// Usage
+const root = new Directory("root");
+
+const home = new Directory("home");
+const user = new Directory("user");
+user.add(new File("photo.jpg", 2048));
+user.add(new File("document.pdf", 1024));
+home.add(user);
+
+const downloads = new Directory("downloads");
+downloads.add(new File("movie.mp4", 10240));
+downloads.add(new File("song.mp3", 5120));
+
+root.add(home);
+root.add(downloads);
+root.add(new File("readme.txt", 10));
+
+console.log("=== File System Structure ===");
+root.ls();
+
+console.log(`\n=== Total Size: ${root.getSize()}KB ===`);
+
+// Output:
+// 📁 root
+//   📁 home
+//     📁 user
+//       📄 photo.jpg (2048KB)
+//       📄 document.pdf (1024KB)
+//   📁 downloads
+//     📄 movie.mp4 (10240KB)
+//     📄 song.mp3 (5120KB)
+//   📄 readme.txt (10KB)
+// 
+// Total Size: 18442KB
+```
+
+**Company Hierarchy Example:**
+```js
+class Employee {
+  constructor(name, position) {
+    this.name = name;
+    this.position = position;
+  }
+
+  showDetails(indent = 0) {
+    console.log(" ".repeat(indent) + `👤 ${this.name} - ${this.position}`);
+  }
+}
+
+class Manager extends Employee {
+  constructor(name, position) {
+    super(name, position);
+    this.subordinates = [];
+  }
+
+  add(employee) {
+    this.subordinates.push(employee);
+  }
+
+  showDetails(indent = 0) {
+    console.log(" ".repeat(indent) + `👔 ${this.name} - ${this.position}`);
+    for (const subordinate of this.subordinates) {
+      subordinate.showDetails(indent + 2);
+    }
+  }
+}
+
+// Usage
+const ceo = new Manager("Alice", "CEO");
+const cto = new Manager("Bob", "CTO");
+const cfo = new Manager("Charlie", "CFO");
+
+cto.add(new Employee("Dave", "Senior Dev"));
+cto.add(new Employee("Eve", "Junior Dev"));
+cfo.add(new Employee("Frank", "Accountant"));
+
+ceo.add(cto);
+ceo.add(cfo);
+
+ceo.showDetails();
+```
+
+```jsx interactive
+<CodePlayground code={`class Component {
+  constructor(name) {
+    this.name = name;
+  }
+  render() {}
+}
+
+class Button extends Component {
+  render(indent = 0) {
+    console.log(' '.repeat(indent) + '🔘 ' + this.name);
+  }
+}
+
+class Panel extends Component {
+  constructor(name) {
+    super(name);
+    this.children = [];
+  }
+  add(child) {
+    this.children.push(child);
+  }
+  render(indent = 0) {
+    console.log(' '.repeat(indent) + '📦 ' + this.name);
+    this.children.forEach(c => c.render(indent + 2));
+  }
+}
+
+const dialog = new Panel('Dialog');
+const header = new Panel('Header');
+header.add(new Button('Close'));
+dialog.add(header);
+dialog.add(new Button('OK'));
+dialog.add(new Button('Cancel'));
+
+dialog.render();
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Component Interface**: Common interface for leaves and composites
+2. **Leaf**: Represents individual objects (no children)
+3. **Composite**: Represents groups (has children)
+4. **Uniform Treatment**: Both implement same interface
+5. **Tree Operations**: Recursive traversal through structure
+
+## When to Use
+
+✅ Use Composite Pattern when:
+- You have part-whole hierarchies
+- You want to treat individual and composite objects uniformly
+- You're building tree structures (DOM, file systems, menus)
+- You need recursive composition
+- Examples: UI components, graphics editors, organization charts
+
+❌ Avoid when:
+- Structure is not hierarchical
+- Leaves and composites have very different operations
+- Simple lists suffice
+
+## Common Pitfalls
+
+1. **Over-generalization**: Making leaf nodes too similar to composites
+2. **Child Management**: Deciding where to put add/remove methods
+3. **Type Safety**: Hard to restrict child types in composites
+4. **Complexity**: Can make design overly general
+
+## In Interviews
+
+**Common Questions:**
+- *"Where should child management methods live?"*
+  - **Answer**: Either in Component (uniform but type-unsafe) or only in Composite (safe but breaks uniformity). Trade-off between transparency and safety.
+
+- *"How is Composite different from Decorator?"*
+  - **Answer**: Composite manages multiple children for part-whole hierarchies; Decorator wraps a single object to add behavior.
+
+- *"Real-world examples?"*
+  - **Answer**: React component tree, DOM tree, file systems, menu structures, expression trees.
+
+**Code Challenge:**
+```js
+// Implement an arithmetic expression tree
+// Support: numbers, addition, multiplication
+// tree.evaluate() should compute the result
+
+class Expression {
+  evaluate() {}
+}
+
+class Number extends Expression {
+  // ...
+}
+
+class Add extends Expression {
+  // ...
+}
+```
+
+## Related Patterns
+
+- **Iterator**: Often used to traverse Composite structures
+- **Visitor**: Can perform operations on Composite trees
+- **Decorator**: Similar structure but different intent (single child)
+- **Chain of Responsibility**: Can use Composite structure
+
+## Further Reading
+
+- [Refactoring Guru: Composite Pattern](https://refactoring.guru/design-patterns/composite)
+- [React Composition](https://react.dev/learn/passing-props-to-a-component#passing-jsx-as-children)
+
+---
+
+**Prev**: [← Proxy Pattern](/patterns/proxy)  
+**Next**: [Adapter Pattern →](/patterns/adapter)
+
+---
+

@@ -1,0 +1,152 @@
+---
+title: "Strategy Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "strategy"]
+updated: "2025-10-28"
+order: 1
+---
+
+# Strategy Pattern
+
+**TL;DR**: Pass algorithms as objects at runtime to avoid code duplication and enable flexible behavior switching.
+
+## Overview
+
+The Strategy Pattern defines a family of algorithms, encapsulates each one, and makes them interchangeable. It lets the algorithm vary independently from clients that use it.
+
+## Problem It Solves
+
+When multiple components share similar functionality but with slight variations, you end up duplicating code. Hard-coding different behaviors makes your code rigid and difficult to maintain.
+
+**Common Pain Points:**
+- Multiple if-else or switch statements for different behaviors
+- Code duplication across similar classes
+- Difficulty adding new behaviors without modifying existing code
+
+## Real-world Analogy
+
+Think of payment methods at checkout: you can pay with credit card, PayPal, or cash. The checkout process remains the same, but the payment *strategy* changes. You don't rewrite the entire checkout system for each payment method—you just swap the strategy.
+
+## Implementation in JavaScript
+
+```js
+class Product {
+  constructor(name, price, strategy) {
+    this.name = name;
+    this.price = price;
+    this.strategy = strategy;
+  }
+
+  calculateTotal() {
+    return this.strategy.calculateTotal(this.price);
+  }
+}
+
+class DiscountPricing {
+  calculateTotal(price) {
+    return price * 0.5; // 50% off
+  }
+}
+
+class RegularPricing {
+  calculateTotal(price) {
+    return price;
+  }
+}
+
+class PremiumPricing {
+  calculateTotal(price) {
+    return price * 1.2; // +20% premium
+  }
+}
+
+// Usage
+const regularProduct = new Product("Apple", 50, new RegularPricing());
+console.log(regularProduct.calculateTotal()); // 50
+
+const discountedProduct = new Product("Apple", 50, new DiscountPricing());
+console.log(discountedProduct.calculateTotal()); // 25
+```
+
+```jsx interactive
+<CodePlayground code={`class Product {
+  constructor(name, price, strategy) {
+    this.name = name;
+    this.price = price;
+    this.strategy = strategy;
+  }
+  calculateTotal() {
+    return this.strategy.calculateTotal(this.price);
+  }
+}
+
+class DiscountPricing {
+  calculateTotal(price) { return price * 0.5; }
+}
+
+class RegularPricing {
+  calculateTotal(price) { return price; }
+}
+
+const prod = new Product("Laptop", 1000, new DiscountPricing());
+console.log("Discounted:", prod.calculateTotal());
+
+// Try changing the strategy!
+prod.strategy = new RegularPricing();
+console.log("Regular:", prod.calculateTotal());
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Define Strategy Interface**: Create a common interface for all strategies
+2. **Implement Concrete Strategies**: Each strategy implements the interface differently
+3. **Context Class**: Holds a reference to a strategy and delegates the algorithm to it
+4. **Runtime Switching**: Strategies can be changed dynamically
+
+## When to Use
+
+✅ Use Strategy Pattern when:
+- You have multiple ways to perform an operation
+- You want to avoid conditional statements for behavior selection
+- Algorithms should be interchangeable at runtime
+- You need to isolate algorithm implementation details
+
+❌ Avoid when:
+- You only have one or two simple variations
+- Behaviors don't change at runtime
+- The overhead of creating strategy objects isn't justified
+
+## Common Pitfalls
+
+1. **Over-engineering**: Don't use Strategy for simple if-else logic
+2. **Strategy Explosion**: Too many strategy classes can clutter your codebase
+3. **Client Awareness**: Clients must know about different strategies to select the right one
+
+## In Interviews
+
+**Common Questions:**
+- *"How is Strategy different from State pattern?"*
+  - **Answer**: Strategy focuses on interchangeable algorithms; State focuses on state-dependent behavior changes.
+
+- *"When would you use Strategy over simple inheritance?"*
+  - **Answer**: When behavior needs to change at runtime, or when you want to avoid subclass explosion.
+
+## Related Patterns
+
+- **State Pattern**: Similar structure, but State manages state transitions
+- **Template Method**: Defines algorithm skeleton in a base class; Strategy uses composition over inheritance
+- **Command Pattern**: Encapsulates requests as objects; Strategy encapsulates algorithms
+
+## Further Reading
+
+- [Refactoring Guru: Strategy Pattern](https://refactoring.guru/design-patterns/strategy)
+- [MDN: Composition over Inheritance](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes)
+
+---
+
+**Prev**: [← Overview](/design-patterns)  
+**Next**: [Observer Pattern →](/patterns/observer)
+
+---
+

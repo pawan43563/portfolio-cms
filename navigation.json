@@ -1,0 +1,29 @@
+{
+  "brand": {
+    "text": ".ps",
+    "href": "/"
+  },
+  "links": [
+    {
+      "id": "design-patterns",
+      "label": "Design Patterns",
+      "href": "/patterns"
+    },
+    {
+      "id": "projects",
+      "label": "Projects",
+      "href": "#projects"
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "href": "#about-me"
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "href": "#contact-me"
+    }
+  ]
+}
+

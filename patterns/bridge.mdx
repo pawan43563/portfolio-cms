@@ -1,0 +1,369 @@
+---
+title: "Bridge Pattern"
+category: "Structural"
+tags: ["design patterns", "javascript", "structural", "bridge", "decoupling"]
+updated: "2025-10-28"
+order: 18
+---
+
+# Bridge Pattern
+
+**TL;DR**: Decouple abstraction from implementation so both can vary independently—compose instead of inherit.
+
+## Overview
+
+The Bridge Pattern separates an abstraction from its implementation, allowing them to vary independently. It uses composition over inheritance to avoid a proliferation of classes.
+
+## Problem It Solves
+
+When you have multiple dimensions of variation (e.g., shapes × colors, platforms × features), inheritance leads to a combinatorial explosion of subclasses. Bridge lets each dimension vary independently.
+
+**Common Pain Points:**
+- Too many subclasses for every combination
+- Tight coupling between abstraction and implementation
+- Difficulty adding new variations
+- Inheritance hierarchy becomes unwieldy
+
+## Real-world Analogy
+
+Think of breathing mechanisms: fish breathe through gills, humans through lungs, trees through stomata. Instead of creating FishThatBreathes, HumanThatBreathes classes, we separate LivingThing (abstraction) from BreathingMechanism (implementation).
+
+## Implementation in JavaScript
+
+```js
+// Implementation hierarchy - breathing mechanisms
+class Breathing {
+  breathe() {
+    throw new Error("Must implement breathe()");
+  }
+}
+
+class Gills extends Breathing {
+  breathe() {
+    console.log("🐟 Breathing through gills (underwater)");
+  }
+}
+
+class Lungs extends Breathing {
+  breathe() {
+    console.log("👤 Breathing through lungs (air)");
+  }
+}
+
+class Stomata extends Breathing {
+  breathe() {
+    console.log("🌳 Breathing through stomata (leaves)");
+  }
+}
+
+// Abstraction hierarchy - living things
+class LivingThing {
+  constructor(name, breathingType) {
+    this.name = name;
+    this.breathingType = breathingType; // Bridge to implementation
+  }
+
+  breathe() {
+    console.log(`${this.name} is breathing:`);
+    this.breathingType.breathe();
+  }
+}
+
+class Mammal extends LivingThing {
+  constructor(name, breathingType) {
+    super(name, breathingType);
+  }
+
+  walk() {
+    console.log(`${this.name} is walking`);
+  }
+}
+
+class Fish extends LivingThing {
+  constructor(name, breathingType) {
+    super(name, breathingType);
+  }
+
+  swim() {
+    console.log(`${this.name} is swimming`);
+  }
+}
+
+// Usage
+const human = new Mammal("Human", new Lungs());
+human.breathe();
+human.walk();
+
+console.log();
+
+const shark = new Fish("Shark", new Gills());
+shark.breathe();
+shark.swim();
+
+console.log();
+
+const tree = new LivingThing("Oak Tree", new Stomata());
+tree.breathe();
+
+// Output:
+// Human is breathing:
+// 👤 Breathing through lungs (air)
+// Human is walking
+//
+// Shark is breathing:
+// 🐟 Breathing through gills (underwater)
+// Shark is swimming
+//
+// Oak Tree is breathing:
+// 🌳 Breathing through stomata (leaves)
+```
+
+**Remote Control Example:**
+```js
+// Implementation - Devices
+class Device {
+  powerOn() {}
+  powerOff() {}
+  setVolume(level) {}
+}
+
+class TV extends Device {
+  powerOn() { console.log("📺 TV: Power ON"); }
+  powerOff() { console.log("📺 TV: Power OFF"); }
+  setVolume(level) { console.log(`📺 TV: Volume ${level}`); }
+}
+
+class Radio extends Device {
+  powerOn() { console.log("📻 Radio: Power ON"); }
+  powerOff() { console.log("📻 Radio: Power OFF"); }
+  setVolume(level) { console.log(`📻 Radio: Volume ${level}`); }
+}
+
+// Abstraction - Remote Controls
+class RemoteControl {
+  constructor(device) {
+    this.device = device;
+  }
+
+  togglePower() {
+    // Generic power toggle
+  }
+
+  volumeUp() {
+    console.log("🔊 Volume Up");
+  }
+}
+
+class BasicRemote extends RemoteControl {
+  togglePower() {
+    console.log("🎛️  Basic Remote: Toggle");
+    this.device.powerOn();
+  }
+}
+
+class AdvancedRemote extends RemoteControl {
+  togglePower() {
+    console.log("🎮 Advanced Remote: Toggle");
+    this.device.powerOn();
+  }
+
+  mute() {
+    console.log("🔇 Muting");
+    this.device.setVolume(0);
+  }
+}
+
+// Usage
+const tv = new TV();
+const radio = new Radio();
+
+const basicTVRemote = new BasicRemote(tv);
+basicTVRemote.togglePower();
+
+console.log();
+
+const advancedRadioRemote = new AdvancedRemote(radio);
+advancedRadioRemote.togglePower();
+advancedRadioRemote.mute();
+```
+
+**Messaging Example:**
+```js
+// Implementation - Message Senders
+class MessageSender {
+  send(message) {}
+}
+
+class EmailSender extends MessageSender {
+  send(message) {
+    console.log(`📧 Email: ${message}`);
+  }
+}
+
+class SMSSender extends MessageSender {
+  send(message) {
+    console.log(`📱 SMS: ${message}`);
+  }
+}
+
+// Abstraction - Messages
+class Message {
+  constructor(sender) {
+    this.sender = sender;
+  }
+
+  send() {}
+}
+
+class TextMessage extends Message {
+  constructor(sender, content) {
+    super(sender);
+    this.content = content;
+  }
+
+  send() {
+    this.sender.send(this.content);
+  }
+}
+
+class UrgentMessage extends Message {
+  constructor(sender, content) {
+    super(sender);
+    this.content = content;
+  }
+
+  send() {
+    this.sender.send(`[URGENT] ${this.content}`);
+  }
+}
+
+// Usage
+const emailMsg = new TextMessage(new EmailSender(), "Hello via email");
+emailMsg.send();
+
+const urgentSMS = new UrgentMessage(new SMSSender(), "Server is down!");
+urgentSMS.send();
+```
+
+```jsx interactive
+<CodePlayground code={`// Implementation - Renderers
+class Renderer {
+  render(shape) {}
+}
+
+class SVGRenderer extends Renderer {
+  render(shape) {
+    console.log(\`<svg><\${shape}></svg>\`);
+  }
+}
+
+class CanvasRenderer extends Renderer {
+  render(shape) {
+    console.log(\`canvas.draw\${shape}()\`);
+  }
+}
+
+// Abstraction - Shapes
+class Shape {
+  constructor(renderer) {
+    this.renderer = renderer;
+  }
+  draw() {}
+}
+
+class Circle extends Shape {
+  draw() {
+    this.renderer.render('circle');
+  }
+}
+
+class Square extends Shape {
+  draw() {
+    this.renderer.render('square');
+  }
+}
+
+const circle = new Circle(new SVGRenderer());
+circle.draw(); // <svg><circle></svg>
+
+const square = new Square(new CanvasRenderer());
+square.draw(); // canvas.drawsquare()
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Abstraction**: High-level interface (LivingThing, RemoteControl)
+2. **Implementation**: Low-level interface (Breathing, Device)
+3. **Bridge**: Abstraction holds reference to implementation
+4. **Concrete Abstractions**: Extend abstraction (Mammal, Fish)
+5. **Concrete Implementations**: Implement interface (Gills, Lungs)
+6. **Independent Variation**: Both hierarchies can evolve separately
+
+## When to Use
+
+✅ Use Bridge Pattern when:
+- You want to avoid permanent binding between abstraction and implementation
+- Both abstraction and implementation should be extensible
+- You need to share implementations among multiple abstractions
+- You have a cartesian product problem (N × M combinations)
+- Platform independence is needed
+
+❌ Avoid when:
+- Only one implementation exists (no need for abstraction)
+- Abstraction and implementation are tightly coupled by design
+- Simple inheritance suffices
+
+## Common Pitfalls
+
+1. **Over-engineering**: Using Bridge when simple inheritance works
+2. **Complexity**: Adding unnecessary abstraction layers
+3. **Confusion**: Hard to understand for simple cases
+4. **Interface Design**: Difficult to define stable interfaces initially
+
+## In Interviews
+
+**Common Questions:**
+- *"Bridge vs. Adapter?"*
+  - **Answer**: Bridge is designed upfront to separate abstraction from implementation; Adapter retrofits incompatible interfaces.
+
+- *"Bridge vs. Strategy?"*
+  - **Answer**: Bridge separates structural concerns (what); Strategy separates algorithmic concerns (how).
+
+- *"Real-world examples?"*
+  - **Answer**: Graphics APIs (DirectX/OpenGL), database drivers (JDBC), device drivers, UI themes.
+
+**Code Challenge:**
+```js
+// Implement a drawing app with:
+// - Shapes: Circle, Square
+// - Renderers: VectorRenderer, RasterRenderer
+// Use Bridge to decouple them
+
+class Shape {
+  constructor(renderer) {
+    this.renderer = renderer;
+  }
+}
+
+// Implement...
+```
+
+## Related Patterns
+
+- **Abstract Factory**: Can create implementation objects for Bridge
+- **Adapter**: Retrofits interfaces; Bridge separates them upfront
+- **State/Strategy**: Can use Bridge structure
+
+## Further Reading
+
+- [Refactoring Guru: Bridge Pattern](https://refactoring.guru/design-patterns/bridge)
+- [Composition over Inheritance](https://en.wikipedia.org/wiki/Composition_over_inheritance)
+
+---
+
+**Prev**: [← Facade Pattern](/patterns/facade)  
+**Next**: [Flyweight Pattern →](/patterns/flyweight)
+
+---
+

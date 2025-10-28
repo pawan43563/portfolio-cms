@@ -1,0 +1,262 @@
+---
+title: "Template Method Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "template-method", "inheritance"]
+updated: "2025-10-28"
+order: 8
+---
+
+# Template Method Pattern
+
+**TL;DR**: Define the skeleton of an algorithm in a base class, letting subclasses override specific steps.
+
+## Overview
+
+The Template Method Pattern defines the program skeleton of an algorithm in a method, deferring some steps to subclasses. It lets subclasses redefine certain steps without changing the algorithm's structure.
+
+## Problem It Solves
+
+When you have multiple classes with similar algorithms that differ only in specific steps, you end up duplicating the overall structure. Template Method extracts the common structure into a base class.
+
+**Common Pain Points:**
+- Duplicated algorithm structure across classes
+- Difficulty maintaining consistent flow
+- No way to enforce algorithm steps
+
+## Real-world Analogy
+
+Think of a recipe template for making beverages:
+1. Boil water
+2. Brew ingredient (tea leaves vs. coffee grounds)
+3. Pour into cup
+4. Add condiments (sugar vs. lemon)
+
+The structure is the same, but specific steps vary. The template ensures everyone follows the same process.
+
+## Implementation in JavaScript
+
+```js
+// Abstract class
+class Beverage {
+  // Template method - defines the skeleton
+  prepare() {
+    this.boilWater();
+    this.brew();
+    this.pourInCup();
+    this.addCondiments();
+    this.done();
+  }
+
+  boilWater() {
+    console.log("💧 Boiling water...");
+  }
+
+  pourInCup() {
+    console.log("☕ Pouring into cup...");
+  }
+
+  done() {
+    console.log("✅ Done! Enjoy your beverage.");
+  }
+
+  // Abstract methods - must be overridden
+  brew() {
+    throw new Error("Must implement brew()");
+  }
+
+  addCondiments() {
+    throw new Error("Must implement addCondiments()");
+  }
+}
+
+class Tea extends Beverage {
+  brew() {
+    console.log("🍵 Steeping tea leaves...");
+  }
+
+  addCondiments() {
+    console.log("🍋 Adding lemon...");
+  }
+}
+
+class Coffee extends Beverage {
+  brew() {
+    console.log("☕ Dripping coffee through filter...");
+  }
+
+  addCondiments() {
+    console.log("🥛 Adding sugar and milk...");
+  }
+}
+
+// Usage
+console.log("=== Making Tea ===");
+const tea = new Tea();
+tea.prepare();
+
+console.log("\n=== Making Coffee ===");
+const coffee = new Coffee();
+coffee.prepare();
+```
+
+**With Hooks (Optional Steps):**
+```js
+class Beverage {
+  prepare() {
+    this.boilWater();
+    this.brew();
+    this.pourInCup();
+    
+    // Hook - optional override
+    if (this.customerWantsCondiments()) {
+      this.addCondiments();
+    }
+    
+    this.done();
+  }
+
+  // Hook method with default behavior
+  customerWantsCondiments() {
+    return true;
+  }
+
+  // ... rest of methods
+}
+
+class BlackCoffee extends Beverage {
+  brew() {
+    console.log("☕ Brewing coffee...");
+  }
+
+  addCondiments() {
+    console.log("(No condiments)");
+  }
+
+  // Override hook to skip condiments
+  customerWantsCondiments() {
+    return false;
+  }
+}
+```
+
+```jsx interactive
+<CodePlayground code={`class DataProcessor {
+  process() {
+    this.loadData();
+    this.validateData();
+    this.transformData();
+    this.saveData();
+  }
+
+  loadData() {
+    console.log("📂 Loading data...");
+  }
+
+  validateData() {
+    throw new Error("Must implement validateData()");
+  }
+
+  transformData() {
+    throw new Error("Must implement transformData()");
+  }
+
+  saveData() {
+    console.log("💾 Saving data...");
+  }
+}
+
+class CSVProcessor extends DataProcessor {
+  validateData() {
+    console.log("✅ Validating CSV format...");
+  }
+
+  transformData() {
+    console.log("🔄 Converting CSV to JSON...");
+  }
+}
+
+const processor = new CSVProcessor();
+processor.process();
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Abstract Class**: Define template method with algorithm skeleton
+2. **Template Method**: Calls primitive operations in specific order
+3. **Primitive Operations**: Abstract methods that subclasses must implement
+4. **Hooks**: Optional methods with default behavior (can be overridden)
+5. **Concrete Classes**: Implement primitive operations
+
+## When to Use
+
+✅ Use Template Method when:
+- Multiple classes share the same algorithm structure but differ in specific steps
+- You want to avoid code duplication in similar algorithms
+- You need to control which parts of an algorithm can be customized
+- You want to enforce a specific sequence of steps
+
+❌ Avoid when:
+- Algorithm steps vary too much between classes
+- You need more flexibility than inheritance provides (consider Strategy)
+- The algorithm is simple and doesn't benefit from structure extraction
+
+## Common Pitfalls
+
+1. **Rigid Inheritance**: Hard to change algorithm structure once defined
+2. **Liskov Substitution**: Subclasses must not break parent's contract
+3. **Too Many Hooks**: Too many optional steps make template confusing
+4. **Deep Hierarchies**: Multiple levels of templates become hard to maintain
+
+## In Interviews
+
+**Common Questions:**
+- *"How is Template Method different from Strategy?"*
+  - **Answer**: Template uses inheritance (is-a), Strategy uses composition (has-a). Template defines algorithm skeleton; Strategy swaps entire algorithms.
+
+- *"What are hooks in Template Method?"*
+  - **Answer**: Optional methods with default (often empty) implementations that subclasses can override.
+
+- *"Real-world examples?"*
+  - **Answer**: React component lifecycle methods, build processes, test frameworks (setup, execute, teardown).
+
+**Code Challenge:**
+```js
+// Implement a game template with different game types
+class Game {
+  play() {
+    this.initialize();
+    this.startPlay();
+    this.endPlay();
+  }
+
+  initialize() {}
+  startPlay() {}
+  endPlay() {}
+}
+
+class Chess extends Game {
+  initialize() { console.log("Chess: Setup board"); }
+  startPlay() { console.log("Chess: Playing..."); }
+  endPlay() { console.log("Chess: Winner declared"); }
+}
+```
+
+## Related Patterns
+
+- **Strategy**: Both encapsulate algorithms; Template uses inheritance, Strategy uses composition
+- **Factory Method**: Often called from template methods
+- **Hook Method**: Part of Template Method for optional customization
+
+## Further Reading
+
+- [Refactoring Guru: Template Method](https://refactoring.guru/design-patterns/template-method)
+- [React Component Lifecycle](https://react.dev/reference/react/Component#lifecycle)
+
+---
+
+**Prev**: [← Memento Pattern](/patterns/memento)  
+**Next**: [Interpreter Pattern →](/patterns/interpreter)
+
+---
+

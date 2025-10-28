@@ -1,0 +1,394 @@
+---
+title: "Builder Pattern"
+category: "Creational"
+tags: ["design patterns", "javascript", "creational", "builder", "fluent-api"]
+updated: "2025-10-28"
+order: 22
+---
+
+# Builder Pattern
+
+**TL;DR**: Construct complex objects step-by-step using a fluent interface—separate construction from representation.
+
+## Overview
+
+The Builder Pattern separates the construction of a complex object from its representation, allowing the same construction process to create different representations. It's especially useful for objects with many optional parameters.
+
+## Problem It Solves
+
+Constructors with many parameters (especially optional ones) become unwieldy. Telescoping constructors or long parameter lists are error-prone and hard to read. Builder provides a clean, readable alternative.
+
+**Common Pain Points:**
+- Constructors with too many parameters
+- Unclear parameter order
+- Many optional fields
+- Immutable objects requiring all fields set at once
+
+## Real-world Analogy
+
+Think of ordering a custom burger: you start with a base (bun) and add ingredients step-by-step (lettuce, tomato, cheese, pickles). The builder lets you customize each aspect before the final burger is assembled.
+
+## Implementation in JavaScript
+
+```js
+// Product
+class UserProfile {
+  constructor(builder) {
+    this.name = builder.name;
+    this.age = builder.age;
+    this.email = builder.email;
+    this.phone = builder.phone;
+    this.address = builder.address;
+  }
+
+  show() {
+    console.log("👤 User Profile:");
+    console.log(`   Name: ${this.name}`);
+    console.log(`   Age: ${this.age || 'N/A'}`);
+    console.log(`   Email: ${this.email || 'N/A'}`);
+    console.log(`   Phone: ${this.phone || 'N/A'}`);
+    console.log(`   Address: ${this.address || 'N/A'}`);
+  }
+}
+
+// Builder
+class UserProfileBuilder {
+  setName(name) {
+    this.name = name;
+    return this; // Return this for chaining
+  }
+
+  setAge(age) {
+    this.age = age;
+    return this;
+  }
+
+  setEmail(email) {
+    this.email = email;
+    return this;
+  }
+
+  setPhone(phone) {
+    this.phone = phone;
+    return this;
+  }
+
+  setAddress(address) {
+    this.address = address;
+    return this;
+  }
+
+  build() {
+    // Validation can happen here
+    if (!this.name) {
+      throw new Error("Name is required");
+    }
+    return new UserProfile(this);
+  }
+}
+
+// Usage - clean, readable, flexible
+const user = new UserProfileBuilder()
+  .setName("Pawan Sharma")
+  .setAge(24)
+  .setEmail("pawan@example.com")
+  .setPhone("+1234567890")
+  .build();
+
+user.show();
+
+// Minimal user (only required field)
+const minimalUser = new UserProfileBuilder()
+  .setName("John Doe")
+  .build();
+
+minimalUser.show();
+```
+
+**Compare with Constructor Hell:**
+```js
+// Without Builder (messy!)
+class UserProfile {
+  constructor(name, age, email, phone, address) {
+    this.name = name;
+    this.age = age;
+    this.email = email;
+    this.phone = phone;
+    this.address = address;
+  }
+}
+
+// Unclear, error-prone
+const user = new UserProfile(
+  "Pawan",
+  24,
+  null,        // No email?
+  "+123456",
+  null         // No address?
+);
+
+// With Builder - clear and explicit!
+const userBuilt = new UserProfileBuilder()
+  .setName("Pawan")
+  .setAge(24)
+  .setPhone("+123456")
+  .build();
+```
+
+**Query Builder Example:**
+```js
+class SQLQuery {
+  constructor(builder) {
+    this.select = builder.select;
+    this.from = builder.from;
+    this.where = builder.where;
+    this.orderBy = builder.orderBy;
+    this.limit = builder.limit;
+  }
+
+  toString() {
+    let query = `SELECT ${this.select} FROM ${this.from}`;
+    if (this.where) query += ` WHERE ${this.where}`;
+    if (this.orderBy) query += ` ORDER BY ${this.orderBy}`;
+    if (this.limit) query += ` LIMIT ${this.limit}`;
+    return query;
+  }
+}
+
+class SQLQueryBuilder {
+  select(fields) {
+    this.select = fields;
+    return this;
+  }
+
+  from(table) {
+    this.from = table;
+    return this;
+  }
+
+  where(condition) {
+    this.where = condition;
+    return this;
+  }
+
+  orderBy(field) {
+    this.orderBy = field;
+    return this;
+  }
+
+  limit(count) {
+    this.limit = count;
+    return this;
+  }
+
+  build() {
+    if (!this.select || !this.from) {
+      throw new Error("SELECT and FROM are required");
+    }
+    return new SQLQuery(this);
+  }
+}
+
+// Usage
+const query = new SQLQueryBuilder()
+  .select("name, email")
+  .from("users")
+  .where("age > 18")
+  .orderBy("name")
+  .limit(10)
+  .build();
+
+console.log(query.toString());
+// SELECT name, email FROM users WHERE age > 18 ORDER BY name LIMIT 10
+```
+
+**Car Builder Example:**
+```js
+class Car {
+  constructor(builder) {
+    this.make = builder.make;
+    this.model = builder.model;
+    this.year = builder.year;
+    this.color = builder.color;
+    this.features = builder.features;
+  }
+
+  display() {
+    console.log(`🚗 ${this.year} ${this.make} ${this.model} (${this.color})`);
+    console.log(`   Features: ${this.features.join(", ")}`);
+  }
+}
+
+class CarBuilder {
+  constructor() {
+    this.features = [];
+  }
+
+  setMake(make) {
+    this.make = make;
+    return this;
+  }
+
+  setModel(model) {
+    this.model = model;
+    return this;
+  }
+
+  setYear(year) {
+    this.year = year;
+    return this;
+  }
+
+  setColor(color) {
+    this.color = color;
+    return this;
+  }
+
+  addFeature(feature) {
+    this.features.push(feature);
+    return this;
+  }
+
+  build() {
+    return new Car(this);
+  }
+}
+
+// Usage
+const car = new CarBuilder()
+  .setMake("Tesla")
+  .setModel("Model 3")
+  .setYear(2024)
+  .setColor("Red")
+  .addFeature("Autopilot")
+  .addFeature("Premium Audio")
+  .addFeature("Glass Roof")
+  .build();
+
+car.display();
+```
+
+```jsx interactive
+<CodePlayground code={`class Pizza {
+  constructor(builder) {
+    this.size = builder.size;
+    this.crust = builder.crust;
+    this.toppings = builder.toppings;
+  }
+  describe() {
+    return \`\${this.size}" \${this.crust} crust pizza with: \${this.toppings.join(', ')}\`;
+  }
+}
+
+class PizzaBuilder {
+  constructor(size) {
+    this.size = size;
+    this.toppings = [];
+  }
+  setCrust(crust) {
+    this.crust = crust;
+    return this;
+  }
+  addTopping(topping) {
+    this.toppings.push(topping);
+    return this;
+  }
+  build() {
+    return new Pizza(this);
+  }
+}
+
+const pizza = new PizzaBuilder(12)
+  .setCrust('Thin')
+  .addTopping('Cheese')
+  .addTopping('Pepperoni')
+  .addTopping('Mushrooms')
+  .build();
+
+console.log(pizza.describe());
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Product**: The complex object being built
+2. **Builder**: Provides methods for setting each part
+3. **Fluent Interface**: Each method returns `this` for chaining
+4. **Build Method**: Constructs and returns the final product
+5. **Validation**: Happens in `build()` before object creation
+6. **Director** (optional): Knows the construction sequence
+
+## When to Use
+
+✅ Use Builder Pattern when:
+- Constructors have many parameters (especially optional)
+- You want step-by-step object construction
+- You need immutable objects with many fields
+- Object creation requires complex logic
+- Examples: query builders, test data builders, configuration objects
+
+❌ Avoid when:
+- Object is simple with few fields
+- All parameters are required
+- Object creation is straightforward
+
+## Common Pitfalls
+
+1. **Over-engineering**: Using Builder for simple objects
+2. **Mutable Builders**: Reusing builders can cause issues
+3. **Missing Validation**: Forgetting to validate in `build()`
+4. **Inconsistent Naming**: Use clear verb names (set, add, with)
+
+## In Interviews
+
+**Common Questions:**
+- *"Builder vs. Factory?"*
+  - **Answer**: Factory decides *what* to create; Builder focuses on *how* (step-by-step construction).
+
+- *"Why return `this` in builder methods?"*
+  - **Answer**: Enables method chaining (fluent interface) for readable, expressive code.
+
+- *"Real-world examples?"*
+  - **Answer**: StringBuilder/StringBuffer, Lombok's `@Builder`, Retrofit's request builders, test data builders.
+
+**Code Challenge:**
+```js
+// Implement an Email builder
+// Required: to, subject, body
+// Optional: cc, bcc, attachments
+
+class Email {
+  // ...
+}
+
+class EmailBuilder {
+  // Implement builder with validation
+}
+
+const email = new EmailBuilder()
+  .to("user@example.com")
+  .subject("Hello")
+  .body("Message here")
+  .addCC("another@example.com")
+  .build();
+```
+
+## Related Patterns
+
+- **Abstract Factory**: Creates families of objects; Builder constructs complex objects
+- **Composite**: Builder can construct composite trees
+- **Prototype**: Alternative to Builder using cloning
+- **Fluent Interface**: Often implemented using Builder
+
+## Further Reading
+
+- [Refactoring Guru: Builder Pattern](https://refactoring.guru/design-patterns/builder)
+- [Effective Java: Builder Pattern (Item 2)](https://www.oreilly.com/library/view/effective-java/9780134686097/)
+
+---
+
+**Prev**: [← Abstract Factory](/patterns/abstract-factory)  
+**Next**: [Object Pool Pattern →](/patterns/object-pool)
+
+---
+

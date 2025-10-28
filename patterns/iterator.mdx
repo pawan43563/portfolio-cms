@@ -1,0 +1,222 @@
+---
+title: "Iterator Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "iterator", "traversal"]
+updated: "2025-10-28"
+order: 5
+---
+
+# Iterator Pattern
+
+**TL;DR**: Traverse a collection sequentially without exposing its internal structure.
+
+## Overview
+
+The Iterator Pattern provides a way to access elements of a collection sequentially without exposing the underlying representation (array, tree, graph, etc.).
+
+## Problem It Solves
+
+Different data structures require different traversal methods. Iterator Pattern abstracts traversal logic, allowing uniform access regardless of the underlying structure.
+
+**Common Pain Points:**
+- Exposing internal collection structure to clients
+- Different iteration logic for different data structures
+- Difficulty implementing custom traversal orders
+
+## Real-world Analogy
+
+Think of a TV remote control. You press "next channel" without knowing how channels are stored internally (array, linked list, database). The remote provides a uniform interface to navigate through channels.
+
+## Implementation in JavaScript
+
+```js
+class PlaylistIterator {
+  constructor(songs) {
+    this.songs = songs;
+    this.index = 0;
+  }
+
+  next() {
+    return this.songs[this.index++];
+  }
+
+  hasNext() {
+    return this.index < this.songs.length;
+  }
+
+  reset() {
+    this.index = 0;
+  }
+}
+
+class Playlist {
+  constructor() {
+    this.songs = [];
+  }
+
+  addSong(song) {
+    this.songs.push(song);
+  }
+
+  createIterator() {
+    return new PlaylistIterator(this.songs);
+  }
+}
+
+// Usage
+const playlist = new Playlist();
+playlist.addSong("🎵 Believer - Imagine Dragons");
+playlist.addSong("🎵 Fix You - Coldplay");
+playlist.addSong("🎵 Bohemian Rhapsody - Queen");
+
+const iterator = playlist.createIterator();
+
+while (iterator.hasNext()) {
+  console.log(iterator.next());
+}
+
+// Output:
+// 🎵 Believer - Imagine Dragons
+// 🎵 Fix You - Coldplay
+// 🎵 Bohemian Rhapsody - Queen
+```
+
+**Modern JavaScript (Built-in Iterator):**
+```js
+class Playlist {
+  constructor() {
+    this.songs = [];
+  }
+
+  addSong(song) {
+    this.songs.push(song);
+  }
+
+  // Implement Symbol.iterator for for...of support
+  *[Symbol.iterator]() {
+    for (const song of this.songs) {
+      yield song;
+    }
+  }
+}
+
+const playlist = new Playlist();
+playlist.addSong("🎵 Song 1");
+playlist.addSong("🎵 Song 2");
+
+// Works with for...of!
+for (const song of playlist) {
+  console.log(song);
+}
+```
+
+```jsx interactive
+<CodePlayground code={`class Range {
+  constructor(start, end) {
+    this.start = start;
+    this.end = end;
+  }
+
+  *[Symbol.iterator]() {
+    for (let i = this.start; i <= this.end; i++) {
+      yield i;
+    }
+  }
+}
+
+const range = new Range(1, 5);
+
+// Try iterating
+for (const num of range) {
+  console.log(num);
+}
+
+// Or convert to array
+console.log([...range]); // [1, 2, 3, 4, 5]
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Iterator Interface**: Define `next()`, `hasNext()`, and optionally `reset()`
+2. **Concrete Iterator**: Implements iteration logic for a specific collection
+3. **Collection Interface**: Provides a method to create an iterator
+4. **Concrete Collection**: Returns appropriate iterator
+5. **Client**: Uses iterator to traverse without knowing internal structure
+
+## When to Use
+
+✅ Use Iterator Pattern when:
+- You want to hide collection's internal structure
+- You need multiple traversal algorithms for a collection
+- You want to provide a uniform interface for traversing different structures
+- You need to traverse a collection in different orders
+
+❌ Avoid when:
+- Simple array iteration with built-in methods suffices
+- Collection never changes and doesn't need abstraction
+- Performance overhead of iterator objects is too high
+
+## Common Pitfalls
+
+1. **Concurrent Modification**: Modifying collection while iterating can cause errors
+2. **Memory Overhead**: Creating iterator objects adds overhead
+3. **Complexity**: Over-engineering simple array traversals
+4. **Iterator Invalidation**: Iterator becomes invalid if collection changes
+
+## In Interviews
+
+**Common Questions:**
+- *"How does JavaScript's built-in iteration work?"*
+  - **Answer**: JavaScript uses `Symbol.iterator` protocol. Objects implementing it can be used with `for...of`, spread operator, etc.
+
+- *"What's the difference between Iterator and Generator?"*
+  - **Answer**: Generators (`function*`) are a convenient way to implement iterators using `yield`.
+
+- *"Real-world examples?"*
+  - **Answer**: `Array.prototype[Symbol.iterator]`, DOM NodeList iteration, database result sets.
+
+**Code Challenge:**
+```js
+// Implement an iterator for a binary tree (in-order traversal)
+class TreeNode {
+  constructor(value) {
+    this.value = value;
+    this.left = null;
+    this.right = null;
+  }
+
+  *[Symbol.iterator]() {
+    if (this.left) yield* this.left;
+    yield this.value;
+    if (this.right) yield* this.right;
+  }
+}
+
+const root = new TreeNode(5);
+root.left = new TreeNode(3);
+root.right = new TreeNode(7);
+
+for (const val of root) {
+  console.log(val); // 3, 5, 7
+}
+```
+
+## Related Patterns
+
+- **Composite**: Often used together—iterate over composite structures
+- **Factory Method**: Can create appropriate iterators
+- **Memento**: Can be used to save iterator state
+
+## Further Reading
+
+- [MDN: Iteration protocols](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols)
+- [Refactoring Guru: Iterator Pattern](https://refactoring.guru/design-patterns/iterator)
+
+---
+
+**Prev**: [← Null Object Pattern](/patterns/null-object)  
+**Next**: [Command Pattern →](/patterns/command)
+
+---
+

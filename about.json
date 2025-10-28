@@ -1,0 +1,32 @@
+{
+  "title": "About Me",
+  "description": [
+    "I am a full-stack developer with 4.1 years of experience in the tech industry, specializing in delivering innovative, user-centric solutions. At Contentstack, I've built custom plugins for search personalization and translation, making these features more accessible for users.",
+    "I have hands-on experience working with the MERN stack, building scalable and efficient applications. Additionally, I've worked with AWS, leveraging its services for deploying and managing applications.",
+    "I excel at switching between technologies, quickly adapting to new challenges. A fast learner, I'm passionate about exploring new tools and methodologies to continuously grow my skills. I thrive in collaborative environments where I can contribute to driving innovation and delivering high-quality products that meet user needs."
+  ],
+  "achievement": {
+    "text": "Additionally, I was a winner of the Smart India Hackathon 2020, which showcases my ability to work effectively under pressure and deliver impactful solutions.",
+    "icon": "trophy"
+  },
+  "links": [
+    {
+      "id": "leetcode",
+      "label": "LeetCode",
+      "url": "https://leetcode.com/u/pawan007/",
+      "badge": "280+ solved",
+      "color": "orange"
+    },
+    {
+      "id": "github-patterns",
+      "label": "Design Patterns",
+      "url": "https://github.com/pawan43563/lld-design-patterns/tree/main",
+      "color": "gray"
+    }
+  ],
+  "cta": {
+    "text": "Read More About My Work",
+    "href": "#projects"
+  }
+}
+

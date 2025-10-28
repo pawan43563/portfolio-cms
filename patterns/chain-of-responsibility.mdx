@@ -1,0 +1,191 @@
+---
+title: "Chain of Responsibility Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "chain-of-responsibility"]
+updated: "2025-10-28"
+order: 3
+---
+
+# Chain of Responsibility Pattern
+
+**TL;DR**: Pass requests through a chain of handlers where each handler decides to process or forward the request.
+
+## Overview
+
+The Chain of Responsibility Pattern allows you to pass requests along a chain of handlers. Each handler decides either to process the request or to pass it to the next handler in the chain.
+
+## Problem It Solves
+
+Avoids deeply nested if-else or switch statements by decoupling request sender from receivers. It allows multiple objects a chance to handle the request without the sender needing to know which object will ultimately handle it.
+
+**Common Pain Points:**
+- Nested if-else chains that are hard to maintain
+- Tight coupling between request sender and handler
+- Difficulty adding new handlers
+
+## Real-world Analogy
+
+Think of customer support escalation: a query first goes to Level 1 support. If they can't solve it, it goes to Level 2, then Level 3, and finally to a specialist. Each level tries to handle the issue or passes it up the chain.
+
+Another example: ATM cash dispensing—it tries ₹2000 notes first, then ₹500, then ₹100.
+
+## Implementation in JavaScript
+
+```js
+class Handler {
+  setNext(handler) {
+    this.next = handler;
+    return handler; // for chaining
+  }
+
+  handle(request) {
+    if (this.next) {
+      return this.next.handle(request);
+    }
+    return null;
+  }
+}
+
+class Rs2000Handler extends Handler {
+  handle(amount) {
+    const count = Math.floor(amount / 2000);
+    if (count > 0) {
+      console.log(`💵 ₹2000 x ${count}`);
+    }
+    const remaining = amount % 2000;
+    if (remaining > 0 && this.next) {
+      return this.next.handle(remaining);
+    }
+  }
+}
+
+class Rs500Handler extends Handler {
+  handle(amount) {
+    const count = Math.floor(amount / 500);
+    if (count > 0) {
+      console.log(`💵 ₹500 x ${count}`);
+    }
+    const remaining = amount % 500;
+    if (remaining > 0 && this.next) {
+      return this.next.handle(remaining);
+    }
+  }
+}
+
+class Rs100Handler extends Handler {
+  handle(amount) {
+    const count = Math.floor(amount / 100);
+    if (count > 0) {
+      console.log(`💵 ₹100 x ${count}`);
+    }
+  }
+}
+
+// Setup chain
+const chain = new Rs2000Handler();
+chain
+  .setNext(new Rs500Handler())
+  .setNext(new Rs100Handler());
+
+// Usage
+console.log("Withdrawing ₹3100:");
+chain.handle(3100);
+// Output:
+// 💵 ₹2000 x 1
+// 💵 ₹500 x 2
+// 💵 ₹100 x 1
+```
+
+```jsx interactive
+<CodePlayground code={`class Handler {
+  setNext(handler) {
+    this.next = handler;
+    return handler;
+  }
+}
+
+class LowPriorityHandler extends Handler {
+  handle(priority) {
+    if (priority === 'low') {
+      console.log('✅ Handled by Low Priority');
+    } else if (this.next) {
+      this.next.handle(priority);
+    }
+  }
+}
+
+class HighPriorityHandler extends Handler {
+  handle(priority) {
+    if (priority === 'high') {
+      console.log('🚨 Handled by High Priority');
+    } else if (this.next) {
+      this.next.handle(priority);
+    }
+  }
+}
+
+const chain = new LowPriorityHandler();
+chain.setNext(new HighPriorityHandler());
+
+chain.handle('low');  // Try 'high' or 'medium'
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Handler Interface**: Define a common interface with a `handle()` method
+2. **Concrete Handlers**: Each implements the handler interface
+3. **Chain Setup**: Link handlers together using `setNext()`
+4. **Request Handling**: Each handler processes or forwards the request
+5. **Termination**: Chain ends when a handler processes the request or no more handlers exist
+
+## When to Use
+
+✅ Use Chain of Responsibility when:
+- Multiple objects can handle a request, but the handler isn't known beforehand
+- You want to decouple senders from receivers
+- You need to issue requests to multiple objects without specifying the receiver explicitly
+- Handler set should be specified dynamically
+
+❌ Avoid when:
+- Every request must be handled (no guarantee in CoR)
+- Simple if-else is sufficient
+- Performance is critical (traversing chain adds overhead)
+
+## Common Pitfalls
+
+1. **Broken Chain**: If `setNext()` isn't called properly, requests may not be handled
+2. **No Handler**: Request might reach the end without being handled
+3. **Circular References**: Creating infinite loops in the chain
+4. **Performance**: Long chains can impact performance
+
+## In Interviews
+
+**Common Questions:**
+- *"What if no handler processes the request?"*
+  - **Answer**: You can add a default handler at the end or return null/throw an error.
+
+- *"Can multiple handlers process the same request?"*
+  - **Answer**: Yes! Each handler can process it and still forward it down the chain.
+
+- *"Real-world examples?"*
+  - **Answer**: Express.js middleware, event bubbling in DOM, logging frameworks.
+
+## Related Patterns
+
+- **Command**: Encapsulates requests as objects; CoR passes requests through handlers
+- **Decorator**: Both use composition, but Decorator adds behavior, CoR delegates responsibility
+- **Composite**: Can be used with CoR to implement tree-like handler structures
+
+## Further Reading
+
+- [Refactoring Guru: Chain of Responsibility](https://refactoring.guru/design-patterns/chain-of-responsibility)
+- [Express.js Middleware](https://expressjs.com/en/guide/using-middleware.html)
+
+---
+
+**Prev**: [← Observer Pattern](/patterns/observer)  
+**Next**: [Null Object Pattern →](/patterns/null-object)
+
+---
+

@@ -1,0 +1,381 @@
+---
+title: "Object Pool Pattern"
+category: "Creational"
+tags: ["design patterns", "javascript", "creational", "object-pool", "singleton", "performance"]
+updated: "2025-10-28"
+order: 23
+---
+
+# Object Pool Pattern
+
+**TL;DR**: Reuse expensive objects instead of creating new ones—maintain a pool of ready-to-use objects for performance.
+
+## Overview
+
+The Object Pool Pattern manages a pool of reusable objects. Instead of creating and destroying expensive objects, you acquire them from the pool, use them, and return them for reuse. Often combined with Singleton to ensure one pool instance.
+
+## Problem It Solves
+
+Creating and destroying certain objects (database connections, thread pools, large objects) is expensive. Object Pool amortizes this cost by reusing objects, improving performance and resource management.
+
+**Common Pain Points:**
+- Expensive object creation/destruction
+- Resource exhaustion (too many connections)
+- Performance degradation from frequent allocation
+- Memory fragmentation
+
+## Real-world Analogy
+
+Think of a library: instead of buying a new book every time you want to read, you borrow one, read it, and return it for others to use. The library maintains a pool of books that everyone shares.
+
+## Implementation in JavaScript
+
+```js
+// Expensive object to pool
+class DBConnection {
+  constructor(id) {
+    this.id = id;
+    this.inUse = false;
+    console.log(`🔌 Creating DB Connection #${id}`);
+  }
+
+  query(sql) {
+    if (!this.inUse) {
+      throw new Error("Connection not acquired!");
+    }
+    console.log(`[Conn ${this.id}] Executing: ${sql}`);
+    return { results: [] };
+  }
+
+  close() {
+    console.log(`[Conn ${this.id}] Connection closed`);
+  }
+}
+
+// Object Pool Manager (Singleton)
+class DBConnectionPoolManager {
+  static #instance = null;
+  #pool = [];
+  #INITIAL_POOL_SIZE = 3;
+  #MAX_POOL_SIZE = 5;
+
+  constructor() {
+    if (DBConnectionPoolManager.#instance) {
+      throw new Error("Use getInstance() to get the pool manager");
+    }
+
+    console.log("🏊 Initializing connection pool...\n");
+    
+    // Pre-create connections
+    for (let i = 1; i <= this.#INITIAL_POOL_SIZE; i++) {
+      this.#pool.push(new DBConnection(i));
+    }
+    
+    console.log(`\n✅ Pool initialized with ${this.#INITIAL_POOL_SIZE} connections\n`);
+  }
+
+  static getInstance() {
+    if (!DBConnectionPoolManager.#instance) {
+      DBConnectionPoolManager.#instance = new DBConnectionPoolManager();
+    }
+    return DBConnectionPoolManager.#instance;
+  }
+
+  acquire() {
+    // Find available connection
+    const conn = this.#pool.find(c => !c.inUse);
+    
+    if (!conn) {
+      if (this.#pool.length < this.#MAX_POOL_SIZE) {
+        // Create new connection if under max
+        console.log("⚠️  Pool exhausted, creating new connection...");
+        const newConn = new DBConnection(this.#pool.length + 1);
+        this.#pool.push(newConn);
+        newConn.inUse = true;
+        return newConn;
+      } else {
+        throw new Error("❌ No available connections! Pool exhausted.");
+      }
+    }
+    
+    conn.inUse = true;
+    console.log(`✅ Acquired connection #${conn.id}`);
+    return conn;
+  }
+
+  release(conn) {
+    if (!conn || !conn.inUse) {
+      throw new Error("Invalid connection or not in use");
+    }
+    
+    conn.inUse = false;
+    console.log(`♻️  Released connection #${conn.id}`);
+  }
+
+  getStats() {
+    const total = this.#pool.length;
+    const inUse = this.#pool.filter(c => c.inUse).length;
+    const available = total - inUse;
+    
+    return { total, inUse, available };
+  }
+
+  shutdown() {
+    console.log("\n🛑 Shutting down pool...");
+    this.#pool.forEach(conn => conn.close());
+    this.#pool = [];
+    console.log("✅ Pool shutdown complete");
+  }
+}
+
+// Usage
+console.log("=== Connection Pool Demo ===\n");
+
+const pool = DBConnectionPoolManager.getInstance();
+
+// Acquire connections
+const conn1 = pool.acquire();
+conn1.query("SELECT * FROM users");
+
+const conn2 = pool.acquire();
+conn2.query("SELECT * FROM orders");
+
+console.log("\n📊 Stats:", pool.getStats());
+
+// Release and reuse
+pool.release(conn1);
+
+const conn3 = pool.acquire(); // Reuses conn1!
+conn3.query("SELECT * FROM products");
+
+console.log("\n📊 Stats:", pool.getStats());
+
+pool.release(conn2);
+pool.release(conn3);
+
+pool.shutdown();
+
+// Try to create another instance (fails - Singleton)
+// const anotherPool = new DBConnectionPoolManager(); // Error!
+```
+
+**Thread Pool Example:**
+```js
+class Worker {
+  constructor(id) {
+    this.id = id;
+    this.busy = false;
+  }
+
+  execute(task) {
+    this.busy = true;
+    console.log(`👷 Worker ${this.id} executing: ${task}`);
+    
+    // Simulate work
+    setTimeout(() => {
+      this.busy = false;
+      console.log(`✅ Worker ${this.id} finished`);
+    }, 1000);
+  }
+}
+
+class WorkerPool {
+  constructor(poolSize = 3) {
+    this.workers = [];
+    for (let i = 1; i <= poolSize; i++) {
+      this.workers.push(new Worker(i));
+    }
+  }
+
+  executeTask(task) {
+    const worker = this.workers.find(w => !w.busy);
+    
+    if (worker) {
+      worker.execute(task);
+      return true;
+    } else {
+      console.log("⚠️  All workers busy, task queued");
+      return false;
+    }
+  }
+}
+
+const workerPool = new WorkerPool(2);
+workerPool.executeTask("Task 1");
+workerPool.executeTask("Task 2");
+workerPool.executeTask("Task 3"); // Queued - all busy
+```
+
+**Object Recycling Example:**
+```js
+class Particle {
+  constructor() {
+    this.x = 0;
+    this.y = 0;
+    this.active = false;
+  }
+
+  activate(x, y) {
+    this.x = x;
+    this.y = y;
+    this.active = true;
+  }
+
+  deactivate() {
+    this.active = false;
+  }
+
+  update() {
+    if (this.active) {
+      this.y += 1; // Fall down
+    }
+  }
+}
+
+class ParticlePool {
+  constructor(size = 100) {
+    this.pool = [];
+    for (let i = 0; i < size; i++) {
+      this.pool.push(new Particle());
+    }
+  }
+
+  acquire(x, y) {
+    const particle = this.pool.find(p => !p.active);
+    if (particle) {
+      particle.activate(x, y);
+      return particle;
+    }
+    return null; // Pool exhausted
+  }
+
+  release(particle) {
+    particle.deactivate();
+  }
+
+  updateAll() {
+    this.pool.forEach(p => p.update());
+  }
+}
+
+// Game loop uses pool
+const particles = new ParticlePool(50);
+const p1 = particles.acquire(10, 20);
+const p2 = particles.acquire(30, 40);
+
+// Later...
+particles.release(p1); // Return to pool for reuse
+```
+
+```jsx interactive
+<CodePlayground code={`class Resource {
+  constructor(id) {
+    this.id = id;
+    this.inUse = false;
+    console.log(\`Creating resource \${id}\`);
+  }
+  
+  use() {
+    console.log(\`Using resource \${this.id}\`);
+  }
+}
+
+class ResourcePool {
+  constructor() {
+    this.pool = [];
+    for (let i = 1; i <= 3; i++) {
+      this.pool.push(new Resource(i));
+    }
+  }
+  
+  borrow() {
+    const res = this.pool.find(r => !r.inUse);
+    if (res) {
+      res.inUse = true;
+      console.log(\`Borrowed resource \${res.id}\`);
+      return res;
+    }
+    throw new Error('Pool exhausted');
+  }
+  
+  return(res) {
+    res.inUse = false;
+    console.log(\`Returned resource \${res.id}\`);
+  }
+}
+
+const pool = new ResourcePool();
+const r1 = pool.borrow();
+r1.use();
+pool.return(r1);
+const r2 = pool.borrow(); // Reuses r1!
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Pooled Object**: The expensive resource to reuse
+2. **Pool Manager**: Maintains collection of objects
+3. **Acquire**: Get an available object from pool
+4. **Release**: Return object to pool for reuse
+5. **Initialization**: Pre-create objects on pool startup
+6. **Singleton** (optional): Ensure single pool instance
+
+## When to Use
+
+✅ Use Object Pool when:
+- Object creation/destruction is expensive
+- You need to limit resource usage (connections, threads)
+- Performance is critical
+- Objects are frequently needed and released
+- Examples: database connections, thread pools, particle systems
+
+❌ Avoid when:
+- Objects are cheap to create
+- Objects aren't frequently reused
+- Pool management overhead outweighs benefits
+- Memory is more scarce than CPU
+
+## Common Pitfalls
+
+1. **Forgetting to Release**: Objects never return to pool (leaks)
+2. **Pool Exhaustion**: No available objects when needed
+3. **State Cleanup**: Not resetting object state before reuse
+4. **Thread Safety**: Concurrent access without synchronization
+5. **Pool Size**: Too small (starvation) or too large (waste)
+
+## In Interviews
+
+**Common Questions:**
+- *"How is Object Pool different from Flyweight?"*
+  - **Answer**: Object Pool focuses on reusing mutable objects for performance; Flyweight shares immutable intrinsic state to save memory.
+
+- *"What happens when pool is exhausted?"*
+  - **Answer**: Options: block and wait, throw error, dynamically grow pool (up to max), or create temporary object.
+
+- *"How do you ensure thread safety?"*
+  - **Answer**: Use locks/mutexes, atomic operations, or per-thread pools.
+
+- *"Real-world examples?"*
+  - **Answer**: Database connection pools (HikariCP), thread pools (ExecutorService), Apache Commons Pool, game object pools.
+
+## Related Patterns
+
+- **Singleton**: Pool manager is often a singleton
+- **Factory**: Pool can use Factory to create objects
+- **Flyweight**: Shares state; Object Pool reuses instances
+- **Prototype**: Can initialize pool by cloning
+
+## Further Reading
+
+- [Refactoring Guru: Object Pool](https://refactoring.guru/design-patterns/object-pool)
+- [Apache Commons Pool](https://commons.apache.org/proper/commons-pool/)
+- [HikariCP (Fast Connection Pool)](https://github.com/brettwooldridge/HikariCP)
+
+---
+
+**Prev**: [← Builder Pattern](/patterns/builder)  
+**Next**: [All Patterns →](/patterns)
+
+---
+

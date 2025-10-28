@@ -1,0 +1,39 @@
+{
+  "title": "Featured Projects",
+  "subtitle": "Check out some of my best work and achievements.",
+  "projects": [
+    {
+      "id": "job-analyzer",
+      "title": "Job Analyzer",
+      "badge": {
+        "text": "AI-Powered",
+        "color": "green"
+      },
+      "description": [
+        "Developed a serverless application using Vercel and ChatGPT's structured mode to analyze resumes against job descriptions.",
+        "The project identifies gaps, suggests relevant keywords, evaluates the overall match, and generates tailored cover letters to enhance job applications."
+      ],
+      "link": "https://job-companion.vercel.app/",
+      "linkText": "View Project"
+    },
+    {
+      "id": "data-storage-analytics",
+      "title": "Data Storage and Analytics",
+      "badge": {
+        "text": "🏆 Hackathon Winner",
+        "color": "yellow"
+      },
+      "description": [
+        "The Sikkim Government required a system that can allow schools (even remote schools with poor connectivity) to record data digitally and sync data with the main database whenever Internet Connectivity is available.",
+        "Accomplishment: Won Smart India Hackathon 2020; implemented offline mode, internet-based sync, user-specific dashboards, and graphical analytics."
+      ],
+      "link": "https://github.com/Nitu22499/SG434_Radical",
+      "linkText": "View Project"
+    }
+  ],
+  "viewAllLink": {
+    "text": "View All Projects",
+    "url": "https://github.com/pawan43563"
+  }
+}
+

@@ -1,0 +1,277 @@
+---
+title: "Visitor Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "visitor", "double-dispatch"]
+updated: "2025-10-28"
+order: 12
+---
+
+# Visitor Pattern
+
+**TL;DR**: Add new operations to classes without modifying them by using double dispatch and visitor objects.
+
+## Overview
+
+The Visitor Pattern lets you separate algorithms from the objects they operate on. It allows adding new operations to existing class hierarchies without modifying those classes.
+
+## Problem It Solves
+
+When you need to perform various unrelated operations across a set of objects, adding methods to each class pollutes their interface. Visitor externalizes operations into visitor classes.
+
+**Common Pain Points:**
+- Adding operations requires modifying all classes
+- Mixing unrelated operations in class definitions
+- Violating Single Responsibility Principle
+- Difficult to add new operations
+
+## Real-world Analogy
+
+Think of a home inspection: a plumber, electrician, and carpenter all visit your house. Each performs different operations (plumbing check, electrical check, carpentry check) on different rooms, but the rooms themselves don't change—they just accept visitors.
+
+## Implementation in JavaScript
+
+```js
+// Visitor interface
+class RoomVisitor {
+  visitBedroom(room) {}
+  visitKitchen(room) {}
+  visitBathroom(room) {}
+}
+
+// Concrete Visitors
+class Cleaner extends RoomVisitor {
+  visitBedroom(room) {
+    console.log(`🧹 Cleaning ${room.name}: vacuuming carpet, making bed`);
+  }
+
+  visitKitchen(room) {
+    console.log(`🧼 Cleaning ${room.name}: washing dishes, wiping counters`);
+  }
+
+  visitBathroom(room) {
+    console.log(`🚿 Cleaning ${room.name}: scrubbing toilet, mopping floor`);
+  }
+}
+
+class Inspector extends RoomVisitor {
+  visitBedroom(room) {
+    console.log(`🔍 Inspecting ${room.name}: checking windows, testing smoke alarm`);
+  }
+
+  visitKitchen(room) {
+    console.log(`🔍 Inspecting ${room.name}: checking appliances, testing outlets`);
+  }
+
+  visitBathroom(room) {
+    console.log(`🔍 Inspecting ${room.name}: checking plumbing, testing ventilation`);
+  }
+}
+
+// Element interface
+class Room {
+  accept(visitor) {
+    throw new Error("Must implement accept()");
+  }
+}
+
+// Concrete Elements
+class Bedroom extends Room {
+  constructor(name) {
+    super();
+    this.name = name;
+  }
+
+  accept(visitor) {
+    visitor.visitBedroom(this);
+  }
+}
+
+class Kitchen extends Room {
+  constructor(name) {
+    super();
+    this.name = name;
+  }
+
+  accept(visitor) {
+    visitor.visitKitchen(this);
+  }
+}
+
+class Bathroom extends Room {
+  constructor(name) {
+    super();
+    this.name = name;
+  }
+
+  accept(visitor) {
+    visitor.visitBathroom(this);
+  }
+}
+
+// Usage
+const rooms = [
+  new Bedroom("Master Bedroom"),
+  new Kitchen("Main Kitchen"),
+  new Bathroom("Guest Bathroom")
+];
+
+console.log("=== Cleaning Service ===");
+const cleaner = new Cleaner();
+rooms.forEach(room => room.accept(cleaner));
+
+console.log("\n=== Inspection Service ===");
+const inspector = new Inspector();
+rooms.forEach(room => room.accept(inspector));
+```
+
+**Export Report Example:**
+```js
+class ExportVisitor extends RoomVisitor {
+  constructor() {
+    super();
+    this.report = [];
+  }
+
+  visitBedroom(room) {
+    this.report.push({ type: 'Bedroom', name: room.name, area: '200 sqft' });
+  }
+
+  visitKitchen(room) {
+    this.report.push({ type: 'Kitchen', name: room.name, appliances: 5 });
+  }
+
+  visitBathroom(room) {
+    this.report.push({ type: 'Bathroom', name: room.name, fixtures: 3 });
+  }
+
+  getReport() {
+    return this.report;
+  }
+}
+
+const exporter = new ExportVisitor();
+rooms.forEach(room => room.accept(exporter));
+console.log(JSON.stringify(exporter.getReport(), null, 2));
+```
+
+```jsx interactive
+<CodePlayground code={`class Shape {
+  accept(visitor) {}
+}
+
+class Circle extends Shape {
+  constructor(radius) {
+    super();
+    this.radius = radius;
+  }
+  accept(visitor) {
+    visitor.visitCircle(this);
+  }
+}
+
+class Square extends Shape {
+  constructor(side) {
+    super();
+    this.side = side;
+  }
+  accept(visitor) {
+    visitor.visitSquare(this);
+  }
+}
+
+class AreaCalculator {
+  visitCircle(circle) {
+    const area = Math.PI * circle.radius ** 2;
+    console.log(\`Circle area: \${area.toFixed(2)}\`);
+  }
+  visitSquare(square) {
+    const area = square.side ** 2;
+    console.log(\`Square area: \${area}\`);
+  }
+}
+
+const shapes = [new Circle(5), new Square(4)];
+const calc = new AreaCalculator();
+shapes.forEach(s => s.accept(calc));
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Visitor Interface**: Define visit methods for each element type
+2. **Concrete Visitors**: Implement specific operations
+3. **Element Interface**: Define `accept(visitor)` method
+4. **Concrete Elements**: Implement accept by calling appropriate visitor method (double dispatch)
+5. **Client**: Creates visitors and applies them to elements
+
+## When to Use
+
+✅ Use Visitor Pattern when:
+- You need to perform unrelated operations on objects
+- Object structure is stable but operations change frequently
+- You want to keep related operations together (in visitor)
+- You need to gather information from complex object structures
+
+❌ Avoid when:
+- Object structure changes frequently (breaks all visitors)
+- Operations are simple and don't justify the complexity
+- Element classes already have a clean, focused interface
+
+## Common Pitfalls
+
+1. **Breaking Encapsulation**: Visitors may need access to private data
+2. **Rigid Structure**: Adding new element types breaks all visitors
+3. **Circular Dependencies**: Elements depend on visitors and vice versa
+4. **Complexity**: Double dispatch can be confusing
+
+## In Interviews
+
+**Common Questions:**
+- *"What is double dispatch?"*
+  - **Answer**: First dispatch on element type (accept), second dispatch on visitor type (visitX). This allows runtime polymorphism on both objects.
+
+- *"When NOT to use Visitor?"*
+  - **Answer**: When element hierarchy changes often—you'd have to update all visitors.
+
+- *"Real-world examples?"*
+  - **Answer**: Compilers (AST traversal), document processing (render/export), tax calculation, code analysis tools.
+
+**Code Challenge:**
+```js
+// Implement a visitor for a shopping cart that:
+// 1. Calculates total price
+// 2. Applies discounts
+// 3. Generates invoice
+
+class Product {
+  accept(visitor) {}
+}
+
+class Book extends Product {
+  // ...
+}
+
+class PriceCalculator {
+  visitBook(book) { /* calculate */ }
+  // ...
+}
+```
+
+## Related Patterns
+
+- **Composite**: Often used together—visitor traverses composite structures
+- **Interpreter**: Visitor can be used to interpret expression trees
+- **Iterator**: Visitor can use iterator to traverse collections
+
+## Further Reading
+
+- [Refactoring Guru: Visitor Pattern](https://refactoring.guru/design-patterns/visitor)
+- [Double Dispatch in OOP](https://en.wikipedia.org/wiki/Double_dispatch)
+
+---
+
+**Prev**: [← State Pattern](/patterns/state)  
+**Next**: [Decorator Pattern →](/patterns/decorator)
+
+---
+

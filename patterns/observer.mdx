@@ -1,0 +1,193 @@
+---
+title: "Observer Pattern"
+category: "Behavioral"
+tags: ["design patterns", "javascript", "behavioral", "observer", "pub-sub"]
+updated: "2025-10-28"
+order: 2
+---
+
+# Observer Pattern
+
+**TL;DR**: One-to-many dependency where multiple observers automatically get notified when a subject's state changes.
+
+## Overview
+
+The Observer Pattern defines a subscription mechanism where multiple objects (observers) watch another object (subject) and get notified automatically of any state changes.
+
+## Problem It Solves
+
+When you need to notify multiple objects about changes in another object without tightly coupling them together.
+
+**Common Pain Points:**
+- Manual notification of dependent objects
+- Tight coupling between notifier and receivers
+- Difficulty adding/removing observers dynamically
+
+## Real-world Analogy
+
+Think of YouTube subscriptions: when a channel uploads a video (state change), all subscribers get notified automatically. The channel doesn't need to know who its subscribers are—it just broadcasts the update.
+
+## Implementation in JavaScript
+
+```js
+class Product {
+  constructor(name, stocks) {
+    this.name = name;
+    this.stocks = stocks;
+    this.customerObservers = [];
+  }
+
+  addObserver(customer) {
+    this.customerObservers.push(customer);
+  }
+
+  removeObserver(customer) {
+    this.customerObservers = this.customerObservers.filter(c => c !== customer);
+  }
+
+  setStocks(stocksSold) {
+    this.stocks -= stocksSold;
+    console.log(`📦 ${this.name} stock updated: ${this.stocks} remaining`);
+    this.notifyAllObservers();
+  }
+
+  notifyAllObservers() {
+    this.customerObservers.forEach(customer => {
+      customer.notifyCustomer(this);
+    });
+  }
+}
+
+// Notification strategies
+class Notification {
+  notify() {
+    throw new Error("Must implement notify method");
+  }
+}
+
+class EmailNotification extends Notification {
+  notify(product, customerName) {
+    console.log(`📧 Email sent to ${customerName} about ${product.name}`);
+  }
+}
+
+class SMSNotification extends Notification {
+  notify(product, customerName) {
+    console.log(`📱 SMS sent to ${customerName} about ${product.name}`);
+  }
+}
+
+class Customer {
+  constructor(name, notificationStrategy) {
+    this.name = name;
+    this.notificationStrategy = notificationStrategy;
+  }
+
+  notifyCustomer(product) {
+    this.notificationStrategy.notify(product, this.name);
+  }
+}
+
+// Usage
+const iphone = new Product("iPhone 15", 10);
+
+const customer1 = new Customer("Pawan", new EmailNotification());
+const customer2 = new Customer("Sharma", new SMSNotification());
+
+iphone.addObserver(customer1);
+iphone.addObserver(customer2);
+
+iphone.setStocks(3); // Both customers get notified
+```
+
+```jsx interactive
+<CodePlayground code={`class Subject {
+  constructor() {
+    this.observers = [];
+  }
+  subscribe(observer) {
+    this.observers.push(observer);
+  }
+  notify(data) {
+    this.observers.forEach(obs => obs.update(data));
+  }
+}
+
+class Observer {
+  constructor(name) {
+    this.name = name;
+  }
+  update(data) {
+    console.log(\`\${this.name} received: \${data}\`);
+  }
+}
+
+const subject = new Subject();
+const obs1 = new Observer("Observer 1");
+const obs2 = new Observer("Observer 2");
+
+subject.subscribe(obs1);
+subject.subscribe(obs2);
+
+subject.notify("Hello Observers!"); // Both get notified
+`} />
+```
+
+## Step-by-Step Breakdown
+
+1. **Subject**: Maintains list of observers and notifies them of changes
+2. **Observer Interface**: Common interface for all observers
+3. **Concrete Observers**: Implement the observer interface and react to notifications
+4. **Registration**: Observers subscribe/unsubscribe dynamically
+5. **Notification**: Subject broadcasts changes to all registered observers
+
+## When to Use
+
+✅ Use Observer Pattern when:
+- Changes to one object require updating multiple other objects
+- The number of dependents is unknown or changes dynamically
+- You want loose coupling between subject and observers
+- Implementing event handling systems
+
+❌ Avoid when:
+- Simple one-to-one relationships suffice
+- Notification overhead is too high for simple updates
+- Observer update order matters (Observer doesn't guarantee order)
+
+## Common Pitfalls
+
+1. **Memory Leaks**: Forgetting to unsubscribe observers
+2. **Notification Storms**: Too many notifications causing performance issues
+3. **Observer Order**: Don't rely on notification order—it's not guaranteed
+4. **Circular Dependencies**: Observers triggering further notifications
+
+## In Interviews
+
+**Common Questions:**
+- *"How is Observer different from Pub-Sub?"*
+  - **Answer**: Observer is direct (subject knows observers); Pub-Sub uses an event channel/broker (decoupled).
+
+- *"How do you prevent memory leaks?"*
+  - **Answer**: Always provide an unsubscribe mechanism and clean up when observers are no longer needed.
+
+- *"Real-world examples in JavaScript?"*
+  - **Answer**: Event listeners (addEventListener), RxJS, Redux subscriptions, React state management.
+
+## Related Patterns
+
+- **Mediator**: Centralizes communication; Observer is more decentralized
+- **Strategy**: Changes behavior; Observer reacts to state changes
+- **Pub-Sub**: Architectural pattern built on Observer principles
+
+## Further Reading
+
+- [Refactoring Guru: Observer Pattern](https://refactoring.guru/design-patterns/observer)
+- [MDN: EventTarget](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget)
+
+---
+
+**Prev**: [← Strategy Pattern](/patterns/strategy)  
+**Next**: [Chain of Responsibility →](/patterns/chain-of-responsibility)
+
+---
+
